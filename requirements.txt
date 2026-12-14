@@ -1,4 +1,5 @@
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-pydantic[email]==2.10.4
-email-validator==2.2.0
+--only-binary=:all:
+fastapi==0.116.1
+uvicorn[standard]==0.34.0
+pydantic[email]==2.11.7
+email-validator==2.3.0
