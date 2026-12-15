@@ -1832,3 +1832,1341 @@
       <button onclick="PulsCore.createGroup()" class="w-full py-2.5 rounded-xl puls-gradient text-xs font-bold text-white">Guruhni yaratish</button>
     </div>
   </div>
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE — 3-QISM: CORE, AUTH, STORIES VA POSTS              -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * PulsCore — Ilovaning markaziy holat va API boshqaruv obyekti
+     */
+    const PulsCore = {
+      state: {
+        user: null,
+        authMode: 'login',
+        currentView: 'feed',
+        activeTag: '',
+        feedSort: 'newest',
+        postsCache: [],
+        stories: [
+          {
+            id: 1,
+            name: 'Aziza Karimova',
+            city: 'Toshkent',
+            color: '#ec4899',
+            text: 'Bugun IT Parkda yangi startap loyihamizni taqdim etdik! Hammaga omad 🚀',
+            seen: false
+          },
+          {
+            id: 2,
+            name: 'Sardor Aliyev',
+            city: 'Samarqand',
+            color: '#3b82f6',
+            text: 'Registon maydonida kechki sayr va ajoyib atmosfera ✨',
+            seen: false
+          },
+          {
+            id: 3,
+            name: 'Malika Tosheva',
+            city: 'Buxoro',
+            color: '#9333ea',
+            text: 'Yangi UI/UX dizayn tizimi ustida ishlayapman 🎨',
+            seen: false
+          },
+          {
+            id: 4,
+            name: 'Jasurbek Rahimov',
+            city: 'Andijon',
+            color: '#10b981',
+            text: 'Ertalabki 7 km yugurish mashqi muvaffaqiyatli yakunlandi 💪',
+            seen: false
+          },
+          {
+            id: 5,
+            name: 'Nilufar Azimova',
+            city: 'Fargʻona',
+            color: '#f59e0b',
+            text: 'Puls ijtimoiy tarmogʻining yangi versiyasi juda tez ishlayapti 🔥',
+            seen: false
+          }
+        ],
+        reels: [
+          {
+            id: 101,
+            author: 'Shaxzod Xakimov',
+            username: '@shaxzod',
+            title: 'Toshkent tungi chiroqlari va kod yozish atmosferasi 💻🌃',
+            videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4',
+            likes: 1420,
+            liked: false,
+            comments: 84
+          },
+          {
+            id: 102,
+            author: 'Aziza Karimova',
+            username: '@aziza_k',
+            title: 'Tabiat qoʻynida tonggi ilhom va sokinlik 🌿☀️',
+            videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4',
+            likes: 980,
+            liked: false,
+            comments: 42
+          },
+          {
+            id: 103,
+            author: 'Sardor Aliyev',
+            username: '@sardor_dev',
+            title: 'Dengiz toʻlqinlari va yangi gʻoyalar ustida fikrlash 🌊',
+            videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4',
+            likes: 2150,
+            liked: false,
+            comments: 119
+          }
+        ],
+        groups: [
+          {
+            id: 'grp-1',
+            title: 'Python & AI Oʻzbekiston',
+            category: 'IT va Dasturlash',
+            desc: 'Backend, sunʼiy intellekt, neyrotarmoqlar va dasturlash boʻyicha savol-javoblar.',
+            members: 1840,
+            joined: true,
+            messages: [
+              { sender: 'Sardor', text: 'Salom hammaga! Yangi FastAPI va SQLite3 loyihalar kimda bor?', time: '10:15' },
+              { sender: 'Aziza', text: 'Zero-dependency arxitektura Render serverda juda barqaror ishlaydi!', time: '10:18' }
+            ]
+          },
+          {
+            id: 'grp-2',
+            title: 'Startap va E-Commerce Klub',
+            category: 'Biznes va Startap',
+            desc: 'Onlayn doʻkonlar, xalqaro savdo, marketing va IT biznes qurish.',
+            members: 1290,
+            joined: false,
+            messages: [
+              { sender: 'Bekzod', text: 'Xalqaro bozorga chiqishda brending birinchi oʻrinda turadi.', time: '09:40' }
+            ]
+          },
+          {
+            id: 'grp-3',
+            title: 'UI/UX Dizayn & Kreativ',
+            category: 'Dizayn va Kreativ',
+            desc: 'Zamonaviy veb-dizayn, animatsiyalar, Figma va brend uslublari.',
+            members: 945,
+            joined: false,
+            messages: [
+              { sender: 'Malika', text: 'Dark-mode va glassmorphism hali ham eng mashhur trend!', time: '11:05' }
+            ]
+          },
+          {
+            id: 'grp-4',
+            title: 'Sport, Kuch va Intizom',
+            category: 'Sport va Hayot',
+            desc: 'Kunlik mashgʻulotlar, sogʻlom ovqatlanish va motivatsiya hamjamiyati.',
+            members: 2310,
+            joined: true,
+            messages: [
+              { sender: 'Jasurbek', text: 'Bugun kim 30 daqiqalik intensiv mashqni bajardi?', time: '08:30' }
+            ]
+          }
+        ],
+        activeGroupId: null,
+        groupCategoryFilter: 'all'
+      },
+
+      // -----------------------------------------------------------------------
+      // XAVFSIZLIK VA SAQLASH YORDAMCHILARI
+      // -----------------------------------------------------------------------
+      getToken() {
+        return localStorage.getItem('puls_ultra_token') || '';
+      },
+
+      setToken(token) {
+        if (token) {
+          localStorage.setItem('puls_ultra_token', token);
+        } else {
+          localStorage.removeItem('puls_ultra_token');
+        }
+      },
+
+      escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      },
+
+      notify(message, type = 'info') {
+        const stack = document.getElementById('toast-stack');
+        if (!stack) return;
+        const item = document.createElement('div');
+        const styles = type === 'error'
+          ? 'bg-red-950/95 border-red-700/80 text-red-200'
+          : type === 'success'
+            ? 'bg-emerald-950/95 border-emerald-700/80 text-emerald-200'
+            : 'bg-zinc-900/95 border-purple-500/40 text-zinc-100';
+
+        item.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs font-semibold shadow-2xl anim-fade-up flex items-center justify-between gap-3 ${styles}`;
+        item.innerHTML = `<span>${this.escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">✕</button>`;
+        stack.appendChild(item);
+
+        setTimeout(() => {
+          item.style.opacity = '0';
+          item.style.transform = 'translateY(-6px)';
+          setTimeout(() => item.remove(), 250);
+        }, 3500);
+      },
+
+      async request(path, options = {}) {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        };
+        const token = this.getToken();
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const res = await fetch(`${PULS_CONFIG.API_URL}${path}`, {
+          ...options,
+          headers
+        });
+
+        let payload = {};
+        try {
+          payload = await res.json();
+        } catch {
+          payload = {};
+        }
+
+        if (!res.ok) {
+          throw new Error(payload.detail || `Server xatosi (${res.status})`);
+        }
+        return payload;
+      },
+
+      // -----------------------------------------------------------------------
+      // ILOVANI ISHGA TUSHIRISH (BOOTSTRAP)
+      // -----------------------------------------------------------------------
+      async init() {
+        const savedTheme = localStorage.getItem('puls_theme_mode');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        }
+
+        // Mahalliy saqlangan stories/groups holatini tiklash
+        this.loadLocalCollections();
+
+        if (this.getToken()) {
+          try {
+            this.state.user = await this.request('/api/auth/me');
+          } catch {
+            this.setToken('');
+            this.state.user = null;
+          }
+        }
+
+        this.updateAuthUI();
+        this.renderStoriesStrip();
+
+        await Promise.all([
+          this.loadTelemetryStats(),
+          this.loadFeedPosts(),
+          this.loadRightSidebarUsers()
+        ]);
+
+        if (this.state.user) {
+          this.refreshNotificationCount();
+        }
+
+        if (typeof PulsMusic !== 'undefined') {
+          PulsMusic.init();
+        }
+      },
+
+      loadLocalCollections() {
+        try {
+          const savedStories = JSON.parse(localStorage.getItem('puls_custom_stories') || '[]');
+          if (Array.isArray(savedStories) && savedStories.length) {
+            this.state.stories = [...savedStories, ...this.state.stories];
+          }
+          const savedReels = JSON.parse(localStorage.getItem('puls_custom_reels') || '[]');
+          if (Array.isArray(savedReels) && savedReels.length) {
+            this.state.reels = [...savedReels, ...this.state.reels];
+          }
+          const savedGroups = JSON.parse(localStorage.getItem('puls_custom_groups') || '[]');
+          if (Array.isArray(savedGroups) && savedGroups.length) {
+            this.state.groups = [...savedGroups, ...this.state.groups];
+          }
+        } catch (err) {
+          console.warn('Local storage parse skipped:', err);
+        }
+      },
+
+      toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('light')) {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          localStorage.setItem('puls_theme_mode', 'dark');
+          this.notify('Tungi rejim yoqildi 🌙');
+        } else {
+          html.classList.remove('dark');
+          html.classList.add('light');
+          localStorage.setItem('puls_theme_mode', 'light');
+          this.notify('Kunduzgi rejim yoqildi ☀️');
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // NAVIGATSIYA VA MODALLAR
+      // -----------------------------------------------------------------------
+      navigate(viewName) {
+        const allSections = [
+          'feed', 'reels', 'groups', 'music',
+          'people', 'messages', 'bookmarks', 'notifications', 'profile'
+        ];
+        this.state.currentView = viewName;
+
+        allSections.forEach((sec) => {
+          const el = document.getElementById(`section-${sec}`);
+          if (el) el.classList.toggle('hidden', sec !== viewName);
+
+          const btn = document.getElementById(`nav-btn-${sec}`);
+          if (btn) {
+            if (sec === viewName) {
+              btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl puls-gradient-soft text-purple-400 font-semibold';
+            } else {
+              btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100';
+            }
+          }
+        });
+
+        // Stories faqat asosiy lentada ko'rinadi
+        const storiesWrap = document.getElementById('stories-wrapper');
+        if (storiesWrap) {
+          storiesWrap.classList.toggle('hidden', viewName !== 'feed');
+        }
+
+        if (viewName === 'feed') this.loadFeedPosts();
+        if (viewName === 'reels' && typeof PulsMedia !== 'undefined') PulsMedia.renderReels();
+        if (viewName === 'groups' && typeof PulsMedia !== 'undefined') PulsMedia.renderGroups();
+        if (viewName === 'music' && typeof PulsMusic !== 'undefined') PulsMusic.renderPlaylist();
+        if (viewName === 'people') this.loadPeopleDirectory();
+        if (viewName === 'messages' && typeof PulsMedia !== 'undefined') PulsMedia.loadDirectUsers();
+        if (viewName === 'bookmarks') this.loadBookmarksList();
+        if (viewName === 'notifications') this.loadNotificationsList();
+      },
+
+      openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      },
+
+      closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      },
+
+      focusComposer() {
+        this.navigate('feed');
+        const box = document.getElementById('composer-text');
+        if (box) box.focus();
+      },
+
+      // -----------------------------------------------------------------------
+      // AVTORIZATSIYA (LOGIN / REGISTER / LOGOUT)
+      // -----------------------------------------------------------------------
+      openAuthModal(mode = 'login') {
+        this.state.authMode = mode;
+        document.getElementById('auth-error-alert').classList.add('hidden');
+        document.getElementById('auth-modal-heading').textContent =
+          mode === 'login' ? 'Puls hisobiga kirish' : 'Yangi hisob yaratish';
+        document.getElementById('auth-register-fields').classList.toggle('hidden', mode === 'login');
+        document.getElementById('auth-switch-prompt').textContent =
+          mode === 'login' ? "Hali hisobingiz yo'qmi?" : "Allaqachon ro'yxatdan o'tganmisiz?";
+        document.getElementById('auth-switch-action').textContent =
+          mode === 'login' ? "Ro'yxatdan o'tish" : 'Kirish';
+        this.openModal('modal-auth');
+      },
+
+      switchAuthMode() {
+        this.openAuthModal(this.state.authMode === 'login' ? 'register' : 'login');
+      },
+
+      async submitAuthForm() {
+        const errEl = document.getElementById('auth-error-alert');
+        errEl.classList.add('hidden');
+
+        const email = document.getElementById('inp-auth-email').value.trim();
+        const password = document.getElementById('inp-auth-pass').value;
+
+        try {
+          let result;
+          if (this.state.authMode === 'register') {
+            const name = document.getElementById('inp-reg-name').value.trim();
+            const username = document.getElementById('inp-reg-username').value.trim();
+            result = await this.request('/api/auth/register', {
+              method: 'POST',
+              body: JSON.stringify({ name, username, email, password })
+            });
+          } else {
+            result = await this.request('/api/auth/login', {
+              method: 'POST',
+              body: JSON.stringify({ email, password })
+            });
+          }
+
+          this.setToken(result.token);
+          this.state.user = result.user;
+          this.closeModal('modal-auth');
+          this.updateAuthUI();
+          this.notify(`Xush kelibsiz, ${this.state.user.name}!`, 'success');
+
+          await Promise.all([
+            this.loadFeedPosts(),
+            this.loadTelemetryStats(),
+            this.loadRightSidebarUsers()
+          ]);
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
+      },
+
+      logout() {
+        this.setToken('');
+        this.state.user = null;
+        this.updateAuthUI();
+        this.navigate('feed');
+        this.notify('Tizimdan muvaffaqiyatli chiqdingiz');
+      },
+
+      updateAuthUI() {
+        const isLogged = Boolean(this.state.user);
+
+        document.getElementById('header-guest-box').classList.toggle('hidden', isLogged);
+        const userBox = document.getElementById('header-user-box');
+        userBox.classList.toggle('hidden', !isLogged);
+        userBox.classList.toggle('flex', isLogged);
+
+        document.getElementById('composer-panel').classList.toggle('hidden', !isLogged);
+        document.getElementById('guest-welcome-banner').classList.toggle('hidden', isLogged);
+
+        document.querySelectorAll('.auth-visible').forEach((node) => {
+          node.classList.toggle('hidden', !isLogged);
+        });
+
+        if (isLogged) {
+          const u = this.state.user;
+          const letter = (u.name[0] || 'U').toUpperCase();
+
+          document.getElementById('hdr-avatar').textContent = letter;
+          document.getElementById('hdr-username').textContent = u.username;
+          document.getElementById('composer-user-avatar').textContent = letter;
+
+          // Profil sahifasi ma'lumotlari
+          const bigAv = document.getElementById('profile-avatar-lg');
+          bigAv.textContent = letter;
+          bigAv.style.background = u.avatar_color || '#9333ea';
+
+          document.getElementById('profile-name-display').textContent = u.name;
+          document.getElementById('profile-meta-display').textContent = `${u.username} • ${u.city}`;
+          document.getElementById('profile-bio-display').textContent = u.bio || 'Bio hali kiritilmagan';
+
+          document.getElementById('profile-cnt-posts').textContent = u.posts_count || 0;
+          document.getElementById('profile-cnt-followers').textContent = u.followers || 0;
+          document.getElementById('profile-cnt-following').textContent = u.following || 0;
+
+          document.getElementById('prof-inp-name').value = u.name || '';
+          document.getElementById('prof-inp-username').value = u.username || '';
+          document.getElementById('prof-inp-city').value = u.city || '';
+          document.getElementById('prof-inp-website').value = u.website || '';
+          document.getElementById('prof-inp-bio').value = u.bio || '';
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // STORIES (24 SOATLIK HIKOYALAR)
+      // -----------------------------------------------------------------------
+      renderStoriesStrip() {
+        const container = document.getElementById('stories-container');
+        if (!container) return;
+
+        container.innerHTML = this.state.stories.map((st, idx) => `
+          <button onclick="PulsCore.viewStory(${idx})" class="flex flex-col items-center gap-1.5 shrink-0 group">
+            <div class="w-15 h-15 w-14 h-14 rounded-full ${st.seen ? 'story-ring-seen' : 'story-ring-active'} transition group-hover:scale-105">
+              <div class="w-full h-full rounded-full flex items-center justify-center font-extrabold text-white text-base border-2 border-zinc-950" style="background:${st.color}">
+                ${this.escapeHtml(st.name[0].toUpperCase())}
+              </div>
+            </div>
+            <span class="text-[11px] text-zinc-400 group-hover:text-white max-w-[64px] truncate">${this.escapeHtml(st.name.split(' ')[0])}</span>
+          </button>
+        `).join('');
+      },
+
+      viewStory(index) {
+        const st = this.state.stories[index];
+        if (!st) return;
+        st.seen = true;
+        this.renderStoriesStrip();
+
+        const av = document.getElementById('sv-avatar');
+        av.textContent = st.name[0].toUpperCase();
+        av.style.background = st.color;
+
+        document.getElementById('sv-name').textContent = st.name;
+        document.getElementById('sv-city').textContent = `${st.city} • Hozirgina`;
+        document.getElementById('sv-text').textContent = st.text;
+        this.openModal('modal-story-view');
+      },
+
+      openAddStoryModal() {
+        if (!this.state.user) return this.openAuthModal('login');
+        document.getElementById('new-story-text').value = '';
+        this.openModal('modal-add-story');
+      },
+
+      publishStory() {
+        if (!this.state.user) return;
+        const txt = document.getElementById('new-story-text').value.trim();
+        if (!txt) return this.notify('Hikoya matnini yozing', 'error');
+
+        const newStory = {
+          id: Date.now(),
+          name: this.state.user.name,
+          city: this.state.user.city || 'Toshkent',
+          color: this.state.user.avatar_color || '#9333ea',
+          text: txt,
+          seen: false
+        };
+
+        this.state.stories.unshift(newStory);
+        const existing = JSON.parse(localStorage.getItem('puls_custom_stories') || '[]');
+        existing.unshift(newStory);
+        localStorage.setItem('puls_custom_stories', JSON.stringify(existing.slice(0, 20)));
+
+        this.closeModal('modal-add-story');
+        this.renderStoriesStrip();
+        this.notify('Hikoyangiz 24 soatga joylandi!', 'success');
+      },
+
+      // -----------------------------------------------------------------------
+      // TELEMETRIYA VA TRENDLAR
+      // -----------------------------------------------------------------------
+      async loadTelemetryStats() {
+        try {
+          const stats = await this.request('/api/stats');
+          document.getElementById('tel-users').textContent =
+            (stats.real_users + stats.demo_users).toLocaleString();
+          document.getElementById('tel-posts').textContent = stats.posts.toLocaleString();
+
+          const tagsHtml = stats.trending_hashtags.length
+            ? stats.trending_hashtags.map((t) => `
+                <button onclick="PulsCore.applyTagFilter('${this.escapeHtml(t.tag)}')" class="px-2.5 py-1 rounded-lg bg-zinc-900/90 hover:bg-purple-600/20 border border-zinc-800 text-purple-400 transition">
+                  ${this.escapeHtml(t.tag)} <span class="text-zinc-500">(${t.count})</span>
+                </button>
+              `).join('')
+            : '<span class="text-zinc-500">Hali trend hashtaglar yoʻq</span>';
+
+          document.getElementById('right-trending-tags').innerHTML = tagsHtml;
+        } catch {
+          document.getElementById('telemetry-status').innerHTML =
+            '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Ulanmoqda...';
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // POSTLAR LENTASI (CRUD, LIKE, BOOKMARK, COMMENT)
+      // -----------------------------------------------------------------------
+      handleComposerImgInput(url) {
+        const box = document.getElementById('composer-img-preview-box');
+        const img = document.getElementById('composer-img-preview');
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+          img.src = url;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      },
+
+      resetComposerMedia() {
+        document.getElementById('composer-img-url').value = '';
+        document.getElementById('composer-img-preview-box').classList.add('hidden');
+      },
+
+      setFeedSort(mode) {
+        this.state.feedSort = mode;
+        document.getElementById('sort-newest').className =
+          mode === 'newest'
+            ? 'px-3.5 py-1.5 rounded-xl bg-zinc-800 text-white'
+            : 'px-3.5 py-1.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50';
+        document.getElementById('sort-popular').className =
+          mode === 'popular'
+            ? 'px-3.5 py-1.5 rounded-xl bg-zinc-800 text-white'
+            : 'px-3.5 py-1.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50';
+        this.renderPostsList(this.state.postsCache);
+      },
+
+      applyTagFilter(tag) {
+        this.state.activeTag = tag;
+        document.getElementById('active-tag-bar').classList.remove('hidden');
+        document.getElementById('active-tag-name').textContent = tag;
+        this.navigate('feed');
+      },
+
+      clearTagFilter() {
+        this.state.activeTag = '';
+        document.getElementById('active-tag-bar').classList.add('hidden');
+        this.loadFeedPosts();
+      },
+
+      async loadFeedPosts() {
+        const container = document.getElementById('feed-posts-container');
+        try {
+          const query = this.state.activeTag
+            ? `?tag=${encodeURIComponent(this.state.activeTag)}&limit=50`
+            : '?limit=50';
+          const data = await this.request(`/api/posts${query}`);
+          this.state.postsCache = data.items || [];
+          this.renderPostsList(this.state.postsCache);
+        } catch (err) {
+          container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-red-400">${this.escapeHtml(err.message)}</div>`;
+        }
+      },
+
+      renderPostsList(posts) {
+        const container = document.getElementById('feed-posts-container');
+        if (!posts.length) {
+          container.innerHTML = `
+            <div class="glass-card rounded-2xl p-10 text-center space-y-2">
+              <div class="text-2xl">📝</div>
+              <div class="text-sm font-bold">Hozircha postlar yoʻq</div>
+              <p class="text-xs text-zinc-400">Birinchi boʻlib fikringizni ulashing!</p>
+            </div>
+          `;
+          return;
+        }
+
+        const list = this.state.feedSort === 'popular'
+          ? [...posts].sort((a, b) => (b.likes + b.comments.length) - (a.likes + a.comments.length))
+          : posts;
+
+        container.innerHTML = list.map((p) => this.buildPostCardHTML(p)).join('');
+      },
+
+      buildPostCardHTML(p) {
+        const canDelete = this.state.user && this.state.user.id === p.user_id;
+        return `
+          <article class="glass-card glass-card-hover rounded-2xl p-5 space-y-3.5 anim-fade-up">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-white shrink-0" style="background:${p.avatar_color || '#9333ea'}">
+                  ${this.escapeHtml((p.name[0] || 'U').toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm truncate">${this.escapeHtml(p.name)}</span>
+                    ${p.is_verified ? '<span class="text-sky-400 text-xs" title="Tasdiqlangan">✔</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-zinc-400 truncate">${this.escapeHtml(p.username)} • ${new Date(p.created_at).toLocaleString()}</div>
+                </div>
+              </div>
+              ${canDelete ? `<button onclick="PulsCore.deletePost(\${p.id})" class="px-2.5 py-1 rounded-lg text-[11px] text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition">Oʻchirish</button>` : ''}
+            </div>
+
+            <p class="text-sm leading-relaxed whitespace-pre-line">${this.escapeHtml(p.text)}</p>
+
+            ${p.image_url ? `
+              <div class="overflow-hidden rounded-2xl border border-zinc-800/80">
+                <img src="\${this.escapeHtml(p.image_url)}" alt="Post media" class="max-h-96 w-full object-cover" onerror="this.parentElement.style.display='none'" />
+              </div>
+            ` : ''}
+
+            ${p.hashtag ? `
+              <div class="flex flex-wrap gap-1.5">
+                \${p.hashtag.split(' ').map((tag) => `
+                  <button onclick="PulsCore.applyTagFilter('${this.escapeHtml(tag)}')" class="text-xs text-purple-400 hover:underline font-medium">${this.escapeHtml(tag)}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Reaksiya tugmalari -->
+            <div class="pt-3 border-t border-zinc-800/70 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2.5">
+                <button onclick="PulsCore.toggleLike(${p.id}, this)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition ${p.liked ? 'bg-pink-500/20 text-pink-400 font-bold' : 'bg-zinc-900/70 text-zinc-400 hover:text-white'}">
+                  <span>${p.liked ? '❤️' : '🤍'}</span>
+                  <span>${p.likes}</span>
+                </button>
+                <span class="px-3 py-1.5 rounded-xl bg-zinc-900/70 text-zinc-400">💬 ${p.comments.length}</span>
+                <span class="text-zinc-500 text-[11px]">👁 ${p.views || 1}</span>
+              </div>
+
+              <button onclick="PulsCore.toggleBookmark(${p.id})" class="px-3 py-1.5 rounded-xl transition ${p.bookmarked ? 'bg-amber-500/15 text-amber-400 font-semibold' : 'text-zinc-400 hover:text-white'}">
+                ${p.bookmarked ? '🔖 Saqlangan' : '📑 Saqlash'}
+              </button>
+            </div>
+
+            <!-- Kommentariyalar -->
+            <div class="space-y-2">
+              ${p.comments.map((c) => `
+                <div class="bg-zinc-950/75 border border-zinc-800/60 rounded-xl px-3.5 py-2 text-xs">
+                  <span class="font-bold text-purple-400">\${this.escapeHtml(c.name)}</span>
+                  <span class="text-zinc-500 ml-1">\${this.escapeHtml(c.username)}:</span>
+                  <span class="ml-1">\${this.escapeHtml(c.text)}</span>
+                </div>
+              `).join('')}
+
+              ${this.state.user ? `
+                <div class="flex gap-2 pt-1">
+                  <input id="cmt-inp-${p.id}" onkeydown="if(event.key==='Enter') PulsCore.sendComment(${p.id})" type="text" placeholder="Izoh yozing..." class="flex-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" />
+                  <button onclick="PulsCore.sendComment(\${p.id})" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-purple-600 text-xs font-semibold text-white transition">Yuborish</button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      },
+
+      async submitPost() {
+        const textEl = document.getElementById('composer-text');
+        const imgEl = document.getElementById('composer-img-url');
+        const moodEl = document.getElementById('composer-mood');
+
+        let text = textEl.value.trim();
+        if (!text) return this.notify('Post matnini kiriting', 'error');
+
+        if (moodEl && moodEl.value) {
+          text = `${text}\n\n— ${moodEl.value}`;
+        }
+
+        try {
+          await this.request('/api/posts', {
+            method: 'POST',
+            body: JSON.stringify({
+              text,
+              image_url: imgEl.value.trim()
+            })
+          });
+
+          textEl.value = '';
+          if (moodEl) moodEl.value = '';
+          this.resetComposerMedia();
+          this.notify('Postingiz muvaffaqiyatli chop etildi!', 'success');
+
+          await Promise.all([
+            this.loadFeedPosts(),
+            this.loadTelemetryStats()
+          ]);
+        } catch (err) {
+          this.notify(err.message, 'error');
+        }
+      },
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE — 4-QISM: REELS, GROUPS, MUSIC SYNTH, DM & PROFILE  -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * PulsMedia — Reels video lenta, Guruhlar va Shaxsiy xabarlar (DM) moduli
+     */
+    const PulsMedia = {
+      // -----------------------------------------------------------------------
+      // 1. REELS VIDEO LENTA MODULI
+      // -----------------------------------------------------------------------
+      renderReels() {
+        const viewport = document.getElementById('reels-feed-viewport');
+        if (!viewport) return;
+
+        const reels = PulsCore.state.reels;
+        if (!reels.length) {
+          viewport.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-zinc-500">Hozircha Reels videolar yoʻq</div>';
+          return;
+        }
+
+        viewport.innerHTML = reels.map((r, idx) => `
+          <div class="reel-slide relative w-full bg-zinc-950 flex items-center justify-center overflow-hidden rounded-3xl">
+            <video
+              src="${PulsCore.escapeHtml(r.videoUrl)}"
+              class="w-full h-full object-cover"
+              loop
+              muted
+              playsinline
+              autoplay
+              onclick="this.paused ? this.play() : this.pause()"
+            ></video>
+
+            <!-- Yuqori overlay -->
+            <div class="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
+              <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-white">🎬 Puls Reels</span>
+              <button onclick="PulsMedia.toggleReelMute(this)" class="pointer-events-auto w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center text-xs">
+                🔇
+              </button>
+            </div>
+
+            <!-- O'ng vertikal harakat tugmalari -->
+            <div class="absolute right-3 bottom-20 flex flex-col items-center gap-4">
+              <button onclick="PulsMedia.likeReel(${idx})" class="flex flex-col items-center gap-1">
+                <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-md flex items-center justify-center text-lg transition hover:scale-110 ${r.liked ? 'text-pink-500' : 'text-white'}">
+                  ${r.liked ? '❤️' : '🤍'}
+                </div>
+                <span class="text-[11px] font-bold text-white drop-shadow">${r.likes.toLocaleString()}</span>
+              </button>
+
+              <button onclick="PulsCore.notify('Izohlar tez orada ochiladi 💬')" class="flex flex-col items-center gap-1">
+                <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-md flex items-center justify-center text-lg text-white">💬</div>
+                <span class="text-[11px] font-bold text-white drop-shadow">${r.comments}</span>
+              </button>
+
+              <button onclick="navigator.clipboard?.writeText(window.location.href); PulsCore.notify('Video havolasi nusxalandi 🔗')" class="flex flex-col items-center gap-1">
+                <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-md flex items-center justify-center text-lg text-white">↗️</div>
+                <span class="text-[11px] font-bold text-white drop-shadow">Ulashish</span>
+              </button>
+            </div>
+
+            <!-- Pastki muallif va tavsif -->
+            <div class="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-black/90 via-black/40 to-transparent text-white space-y-1.5 pointer-events-none">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full puls-gradient flex items-center justify-center font-bold text-xs">
+                  ${PulsCore.escapeHtml(r.author[0].toUpperCase())}
+                </div>
+                <span class="font-bold text-sm">${PulsCore.escapeHtml(r.author)}</span>
+                <span class="text-xs text-zinc-300">${PulsCore.escapeHtml(r.username)}</span>
+              </div>
+              <p class="text-xs text-zinc-100 pr-14 leading-relaxed">${PulsCore.escapeHtml(r.title)}</p>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      toggleReelMute(btn) {
+        const slide = btn.closest('.reel-slide');
+        const video = slide ? slide.querySelector('video') : null;
+        if (!video) return;
+        video.muted = !video.muted;
+        btn.textContent = video.muted ? '🔇' : '🔊';
+      },
+
+      likeReel(index) {
+        const r = PulsCore.state.reels[index];
+        if (!r) return;
+        r.liked = !r.liked;
+        r.likes += r.liked ? 1 : -1;
+        this.renderReels();
+      },
+
+      // -----------------------------------------------------------------------
+      // 2. GURUHLAR VA KANALLAR MODULI
+      // -----------------------------------------------------------------------
+      renderGroups() {
+        const grid = document.getElementById('groups-grid');
+        if (!grid) return;
+
+        const cat = PulsCore.state.groupCategoryFilter;
+        const list = cat === 'all'
+          ? PulsCore.state.groups
+          : PulsCore.state.groups.filter((g) => g.category === cat);
+
+        grid.innerHTML = list.map((g) => `
+          <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400">${PulsCore.escapeHtml(g.category)}</span>
+                <span class="text-[11px] text-zinc-400">👥 ${g.members.toLocaleString()}</span>
+              </div>
+              <h3 class="font-extrabold text-sm">${PulsCore.escapeHtml(g.title)}</h3>
+              <p class="text-xs text-zinc-400 line-clamp-2">${PulsCore.escapeHtml(g.desc)}</p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/70">
+              <button onclick="PulsMedia.toggleJoinGroup('${g.id}')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition ${g.joined ? 'bg-zinc-800 text-zinc-300' : 'puls-gradient text-white'}">
+                ${g.joined ? '✓ Aʼzosiz' : '+ Qoʻshilish'}
+              </button>
+              <button onclick="PulsMedia.openGroupChat('${g.id}')" class="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold">
+                💬 Chat
+              </button>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      toggleJoinGroup(groupId) {
+        const grp = PulsCore.state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+        grp.joined = !grp.joined;
+        grp.members += grp.joined ? 1 : -1;
+        this.renderGroups();
+        PulsCore.notify(grp.joined ? `"${grp.title}" guruhiga qoʻshildingiz!` : 'Guruhdan chiqdingiz');
+      },
+
+      openGroupChat(groupId) {
+        const grp = PulsCore.state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+        PulsCore.state.activeGroupId = groupId;
+
+        document.getElementById('grp-detail-title').textContent = grp.title;
+        document.getElementById('grp-detail-desc').textContent = `${grp.category} • ${grp.members.toLocaleString()} a'zo`;
+        const panel = document.getElementById('group-detail-panel');
+        panel.classList.remove('hidden');
+        this.renderGroupMessages(grp);
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      },
+
+      renderGroupMessages(grp) {
+        const box = document.getElementById('grp-chat-messages');
+        if (!box) return;
+        box.innerHTML = grp.messages.map((m) => `
+          <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-xl px-3.5 py-2">
+            <div class="flex items-center justify-between text-[10px] text-zinc-400 mb-0.5">
+              <span class="font-bold text-purple-400">${PulsCore.escapeHtml(m.sender)}</span>
+              <span>${PulsCore.escapeHtml(m.time)}</span>
+            </div>
+            <div class="text-zinc-200">${PulsCore.escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      },
+
+      // -----------------------------------------------------------------------
+      // 3. SHAXSIY XABARLAR (DIRECT MESSAGES) MODULI
+      // -----------------------------------------------------------------------
+      async loadDirectUsers() {
+        const select = document.getElementById('dm-user-select');
+        if (!select || !PulsCore.state.user) return;
+        try {
+          const data = await PulsCore.request('/api/users');
+          const others = (data.items || []).filter((u) => u.id !== PulsCore.state.user.id);
+          select.innerHTML = '<option value="">Suhbatdoshni tanlang...</option>' +
+            others.map((u) => `<option value="${u.id}">${PulsCore.escapeHtml(u.name)} (${PulsCore.escapeHtml(u.username)})</option>`).join('');
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    };
+
+    // PulsCore ga qo'shimcha metodlarni ulash
+    Object.assign(PulsCore, {
+      openCreateReelModal() {
+        if (!this.state.user) return this.openAuthModal('login');
+        document.getElementById('new-reel-title').value = '';
+        document.getElementById('new-reel-url').value = '';
+        this.openModal('modal-add-reel');
+      },
+
+      publishReel() {
+        if (!this.state.user) return;
+        const title = document.getElementById('new-reel-title').value.trim();
+        const url = document.getElementById('new-reel-url').value.trim();
+        if (!title || !url.startsWith('http')) {
+          return this.notify('Sarlavha va toʻgʻri MP4 video havolasini kiriting', 'error');
+        }
+        const newReel = {
+          id: Date.now(),
+          author: this.state.user.name,
+          username: this.state.user.username,
+          title,
+          videoUrl: url,
+          likes: 1,
+          liked: true,
+          comments: 0
+        };
+        this.state.reels.unshift(newReel);
+        const saved = JSON.parse(localStorage.getItem('puls_custom_reels') || '[]');
+        saved.unshift(newReel);
+        localStorage.setItem('puls_custom_reels', JSON.stringify(saved.slice(0, 15)));
+
+        this.closeModal('modal-add-reel');
+        PulsMedia.renderReels();
+        this.notify('Yangi Reel muvaffaqiyatli qoʻshildi! 🎬', 'success');
+      },
+
+      filterGroups(category) {
+        this.state.groupCategoryFilter = category;
+        document.querySelectorAll('.grp-cat-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-cat') === category;
+          btn.className = active
+            ? 'grp-cat-btn px-3.5 py-1.5 rounded-xl bg-purple-600 text-white'
+            : 'grp-cat-btn px-3.5 py-1.5 rounded-xl glass-card text-zinc-400';
+        });
+        PulsMedia.renderGroups();
+      },
+
+      openCreateGroupModal() {
+        if (!this.state.user) return this.openAuthModal('login');
+        document.getElementById('new-grp-title').value = '';
+        document.getElementById('new-grp-desc').value = '';
+        this.openModal('modal-add-group');
+      },
+
+      createGroup() {
+        if (!this.state.user) return;
+        const title = document.getElementById('new-grp-title').value.trim();
+        const category = document.getElementById('new-grp-cat').value;
+        const desc = document.getElementById('new-grp-desc').value.trim();
+        if (!title) return this.notify('Guruh nomini kiriting', 'error');
+
+        const newGrp = {
+          id: 'grp-' + Date.now(),
+          title,
+          category,
+          desc: desc || 'Yangi hamjamiyat guruhi',
+          members: 1,
+          joined: true,
+          messages: [
+            { sender: this.state.user.name, text: 'Guruhga xush kelibsiz! 🚀', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+          ]
+        };
+        this.state.groups.unshift(newGrp);
+        const saved = JSON.parse(localStorage.getItem('puls_custom_groups') || '[]');
+        saved.unshift(newGrp);
+        localStorage.setItem('puls_custom_groups', JSON.stringify(saved.slice(0, 20)));
+
+        this.closeModal('modal-add-group');
+        PulsMedia.renderGroups();
+        this.notify('Yangi guruh ochildi! 🌐', 'success');
+      },
+
+      sendGroupMessage() {
+        const inp = document.getElementById('grp-msg-input');
+        const txt = inp.value.trim();
+        if (!txt || !this.state.activeGroupId) return;
+
+        const grp = this.state.groups.find((g) => g.id === this.state.activeGroupId);
+        if (!grp) return;
+
+        grp.messages.push({
+          sender: this.state.user ? this.state.user.name : 'Mehmon',
+          text: txt,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        inp.value = '';
+        PulsMedia.renderGroupMessages(grp);
+      },
+
+      async loadPeopleDirectory() {
+        const q = encodeURIComponent(document.getElementById('people-search-inp').value.trim());
+        const city = encodeURIComponent(document.getElementById('people-city-sel').value);
+        const online = document.getElementById('people-online-chk').checked;
+        const grid = document.getElementById('people-cards-grid');
+
+        try {
+          const data = await this.request(`/api/demo-users?q=${q}&city=${city}&online_only=${online}&limit=40`);
+          document.getElementById('people-count-badge').textContent = `Topildi: ${data.total.toLocaleString()} ta`;
+          grid.innerHTML = data.items.map((u) => `
+            <div class="glass-card glass-card-hover rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-white" style="background:${u.avatar_color}">
+                    ${this.escapeHtml(u.name[0])}
+                  </div>
+                  ${u.online ? '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-zinc-950"></span>' : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${this.escapeHtml(u.name)}</div>
+                  <div class="text-[11px] text-zinc-400 truncate">${this.escapeHtml(u.username)} • ${this.escapeHtml(u.city)}</div>
+                  <div class="text-[11px] text-zinc-500 truncate mt-0.5">${this.escapeHtml(u.bio)}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 text-[11px]">
+                <div class="font-extrabold text-purple-400">${u.followers.toLocaleString()}</div>
+                <div class="text-zinc-500">obunachi</div>
+              </div>
+            </div>
+          `).join('');
+        } catch (err) {
+          grid.innerHTML = `<div class="text-red-400 text-xs">${this.escapeHtml(err.message)}</div>`;
+        }
+      },
+
+      async loadRightSidebarUsers() {
+        const box = document.getElementById('right-real-users-list');
+        if (!box) return;
+        try {
+          const data = await this.request('/api/users');
+          const items = data.items || [];
+          if (!items.length) {
+            box.innerHTML = '<div class="text-zinc-500">Birinchi boʻlib roʻyxatdan oʻting</div>';
+            return;
+          }
+          box.innerHTML = items.slice(0, 7).map((u) => `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-white shrink-0" style="background:${u.avatar_color}">
+                  ${this.escapeHtml(u.name[0].toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold truncate">${this.escapeHtml(u.name)}</div>
+                  <div class="text-[10px] text-zinc-500 truncate">${this.escapeHtml(u.username)}</div>
+                </div>
+              </div>
+              ${this.state.user && this.state.user.id !== u.id ? `
+                <button onclick="PulsCore.toggleFollowUser(${u.id})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${u.is_following ? 'bg-zinc-800 text-zinc-300' : 'puls-gradient text-white'}">
+                  ${u.is_following ? 'Obuna' : '+ Obuna'}
+                </button>
+              ` : ''}
+            </div>
+          `).join('');
+        } catch {}
+      },
+
+      async toggleFollowUser(targetId) {
+        if (!this.state.user) return this.openAuthModal('login');
+        try {
+          await this.request(`/api/users/${targetId}/follow`, { method: 'POST' });
+          this.state.user = await this.request('/api/auth/me');
+          this.updateAuthUI();
+          this.loadRightSidebarUsers();
+        } catch (err) {
+          this.notify(err.message, 'error');
+        }
+      },
+
+      async loadDirectThread() {
+        const uid = document.getElementById('dm-user-select').value;
+        const area = document.getElementById('dm-messages-area');
+        if (!uid) return;
+        try {
+          const data = await this.request(`/api/messages/${uid}`);
+          if (!data.items.length) {
+            area.innerHTML = '<div class="text-center text-zinc-500 py-28">Hali xabarlar yoʻq. Salom yozib suhbatni boshlang!</div>';
+            return;
+          }
+          area.innerHTML = data.items.map((m) => {
+            const mine = m.sender_id === this.state.user.id;
+            return `
+              <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[75%] px-3.5 py-2 rounded-2xl ${mine ? 'puls-gradient text-white' : 'bg-zinc-800 text-zinc-200'}">
+                  <div>${this.escapeHtml(m.text)}</div>
+                  <div class="text-[9px] opacity-75 mt-0.5">${new Date(m.created_at).toLocaleTimeString()}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          area.scrollTop = area.scrollHeight;
+        } catch (err) {
+          console.error(err);
+        }
+      },
+
+      async sendDirectMessage() {
+        const uid = document.getElementById('dm-user-select').value;
+        const inp = document.getElementById('dm-message-input');
+        if (!uid) return this.notify('Avval suhbatdoshni tanlang', 'error');
+        if (!inp.value.trim()) return;
+        try {
+          await this.request(`/api/messages/${uid}`, {
+            method: 'POST',
+            body: JSON.stringify({ text: inp.value.trim() })
+          });
+          inp.value = '';
+          this.loadDirectThread();
+        } catch (err) {
+          this.notify(err.message, 'error');
+        }
+      },
+
+      async refreshNotificationCount() {
+        try {
+          const data = await this.request('/api/notifications');
+          const badge = document.getElementById('hdr-notif-badge');
+          if (data.unread > 0) {
+            badge.textContent = data.unread;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        } catch {}
+      },
+
+      async loadNotificationsList() {
+        const box = document.getElementById('notifications-feed-list');
+        try {
+          const data = await this.request('/api/notifications');
+          if (!data.items.length) {
+            box.innerHTML = '<div class="glass-card rounded-2xl p-8 text-center text-xs text-zinc-500">Yangi bildirishnomalar yoʻq</div>';
+            return;
+          }
+          box.innerHTML = data.items.map((n) => `
+            <div class="glass-card rounded-2xl p-3.5 text-xs flex items-center justify-between gap-3 ${n.is_read ? 'opacity-65' : 'border-purple-500/40'}">
+              <span>${this.escapeHtml(n.message)}</span>
+              <span class="text-zinc-500 shrink-0">${new Date(n.created_at).toLocaleTimeString()}</span>
+            </div>
+          `).join('');
+        } catch (err) {
+          console.error(err);
+        }
+      },
+
+      async markAllNotificationsRead() {
+        try {
+          await this.request('/api/notifications/read', { method: 'POST' });
+          this.refreshNotificationCount();
+          this.loadNotificationsList();
+          this.notify('Barcha bildirishnomalar oʻqildi');
+        } catch {}
+      },
+
+      async saveProfileChanges() {
+        try {
+          this.state.user = await this.request('/api/profile', {
+            method: 'PUT',
+            body: JSON.stringify({
+              name: document.getElementById('prof-inp-name').value.trim(),
+              username: document.getElementById('prof-inp-username').value.trim(),
+              city: document.getElementById('prof-inp-city').value.trim(),
+              website: document.getElementById('prof-inp-website').value.trim(),
+              bio: document.getElementById('prof-inp-bio').value.trim()
+            })
+          });
+          this.updateAuthUI();
+          this.loadRightSidebarUsers();
+          this.notify('Profil maʼlumotlari saqlandi! ✅', 'success');
+        } catch (err) {
+          this.notify(err.message, 'error');
+        }
+      }
+    });
+
+    /**
+     * PulsMusic — Brauzer ichida Web Audio API orqali jonli musiqa sintez qiluvchi pleyer
+     */
+    const PulsMusic = {
+      tracks: [
+        { title: 'Toshkent Kechalari (Lo-Fi Mix)', artist: 'Puls Studio', duration: 165, notes: [261.63, 329.63, 392.00, 493.88], emoji: '🌃' },
+        { title: 'Samarqand Yulduzlari', artist: 'Silk Road Beats', duration: 192, notes: [293.66, 349.23, 440.00, 523.25], emoji: '✨' },
+        { title: 'Kiber Kod & Fokus', artist: 'Deep Flow UZ', duration: 180, notes: [220.00, 261.63, 329.63, 392.00], emoji: '💻' },
+        { title: 'Registon Tongi (Ambient)', artist: 'Oʻzbek Wave', duration: 210, notes: [246.94, 293.66, 369.99, 440.00], emoji: '🌅' },
+        { title: 'Tungi Sayohat', artist: 'Neon Tashkent', duration: 154, notes: [196.00, 246.94, 293.66, 392.00], emoji: '🚗' }
+      ],
+      currentIdx: 0,
+      isPlaying: false,
+      elapsed: 0,
+      timerId: null,
+      audioCtx: null,
+      stepIdx: 0,
+
+      init() {
+        this.renderPlaylist();
+        this.syncTrackDisplay();
+      },
+
+      renderPlaylist() {
+        const container = document.getElementById('music-playlist-container');
+        if (!container) return;
+        container.innerHTML = this.tracks.map((tr, i) => `
+          <div onclick="PulsMusic.selectTrack(${i})" class="cursor-pointer p-3 rounded-xl flex items-center justify-between transition ${i === this.currentIdx ? 'puls-gradient-soft border border-purple-500/30' : 'bg-zinc-950/60 hover:bg-zinc-900'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-zinc-900 flex items-center justify-center text-base">${tr.emoji}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate ${i === this.currentIdx ? 'text-purple-400' : ''}">${tr.title}</div>
+                <div class="text-[11px] text-zinc-400 truncate">${tr.artist}</div>
+              </div>
+            </div>
+            <span class="text-[11px] text-zinc-400 font-mono">${this.formatTime(tr.duration)}</span>
+          </div>
+        `).join('');
+      },
+
+      formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      },
+
+      syncTrackDisplay() {
+        const t = this.tracks[this.currentIdx];
+        document.getElementById('music-current-title').textContent = t.title;
+        document.getElementById('music-current-artist').textContent = t.artist;
+        document.getElementById('music-cover-art').textContent = t.emoji;
+        document.getElementById('music-time-dur').textContent = this.formatTime(t.duration);
+        document.getElementById('mini-track-title').textContent = t.title;
+        document.getElementById('mini-track-artist').textContent = t.artist;
+        this.renderPlaylist();
+      },
+
+      playSynthNote() {
+        try {
+          if (!this.audioCtx) {
+            this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.audioCtx.state === 'suspended') {
+            this.audioCtx.resume();
+          }
+          const t = this.tracks[this.currentIdx];
+          const freq = t.notes[this.stepIdx % t.notes.length];
+          this.stepIdx++;
+
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
+
+          gain.gain.setValueAtTime(0.04, this.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.audioCtx.currentTime + 0.85);
+
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start();
+          osc.stop(this.audioCtx.currentTime + 0.9);
+        } catch {}
+      },
+
+      togglePlay() {
+        this.isPlaying = !this.isPlaying;
+        const mainBtn = document.getElementById('music-main-play-btn');
+        const miniBtn = document.getElementById('mini-play-btn');
+        mainBtn.textContent = this.isPlaying ? '⏸' : '▶';
+        miniBtn.textContent = this.isPlaying ? '⏸' : '▶';
+
+        if (this.isPlaying) {
+          this.playSynthNote();
+          this.timerId = setInterval(() => {
+            const tr = this.tracks[this.currentIdx];
+            this.elapsed++;
+            this.playSynthNote();
+            if (this.elapsed >= tr.duration) {
+              this.next();
+              return;
+            }
+            document.getElementById('music-time-cur').textContent = this.formatTime(this.elapsed);
+            document.getElementById('music-seek-bar').value = Math.floor((this.elapsed / tr.duration) * 100);
+          }, 1000);
+        } else {
+          clearInterval(this.timerId);
+        }
+      },
+
+      selectTrack(idx) {
+        this.currentIdx = idx;
+        this.elapsed = 0;
+        this.syncTrackDisplay();
+        if (!this.isPlaying) this.togglePlay();
+      },
+
+      next() {
+        this.currentIdx = (this.currentIdx + 1) % this.tracks.length;
+        this.elapsed = 0;
+        this.syncTrackDisplay();
+      },
+
+      prev() {
+        this.currentIdx = (this.currentIdx - 1 + this.tracks.length) % this.tracks.length;
+        this.elapsed = 0;
+        this.syncTrackDisplay();
+      },
+
+      seek(percent) {
+        const tr = this.tracks[this.currentIdx];
+        this.elapsed = Math.floor((percent / 100) * tr.duration);
+        document.getElementById('music-time-cur').textContent = this.formatTime(this.elapsed);
+      }
+    };
+
+    // Ilovani ishga tushirish
+    window.addEventListener('DOMContentLoaded', () => {
+      PulsCore.init();
+    });
+  </script>
+</body>
+</html>
