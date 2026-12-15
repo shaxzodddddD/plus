@@ -964,3 +964,460 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="description" content="Puls — O'zbekistonning yangi avlod ijtimoiy tarmog'i: Lenta, Reels, Guruhlar, Musiqa va Jonli Muloqot." />
+  <title>Puls — Ijtimoiy Tarmoq, Reels, Guruhlar va Musiqa</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          },
+          colors: {
+            puls: {
+              bg: '#09090b',
+              surface: '#111115',
+              card: '#16161c',
+              elevated: '#1e1e26',
+              border: '#272732',
+              primary: '#9333ea',
+              secondary: '#ec4899',
+              accent: '#f97316',
+              success: '#10b981',
+              warning: '#f59e0b',
+              danger: '#ef4444'
+            }
+          },
+          animation: {
+            'spin-slow': 'spin 8s linear infinite',
+            'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 3s ease-in-out infinite',
+            'eq-1': 'equalizer 0.8s ease-in-out infinite alternate',
+            'eq-2': 'equalizer 0.6s ease-in-out infinite alternate 0.2s',
+            'eq-3': 'equalizer 0.9s ease-in-out infinite alternate 0.4s'
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' }
+            },
+            equalizer: {
+              '0%': { height: '20%' },
+              '100%': { height: '100%' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KENGAYTIRILGAN MAXSUS CSS DIZAYN TIZIMI -->
+  <style>
+    :root {
+      --bg-primary: #09090b;
+      --bg-secondary: #111116;
+      --bg-glass: rgba(20, 20, 27, 0.86);
+      --bg-glass-heavy: rgba(14, 14, 19, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --brand-glow: 0 0 28px rgba(147, 51, 234, 0.28);
+      --pink-glow: 0 0 24px rgba(236, 72, 153, 0.25);
+    }
+
+    html.light {
+      --bg-primary: #f3f4f6;
+      --bg-secondary: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --bg-glass-heavy: rgba(255, 255, 255, 0.98);
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.15);
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --brand-glow: 0 8px 24px rgba(147, 51, 234, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Glassmorphism panellar */
+    .glass-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-heavy {
+      background: var(--bg-glass-heavy);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-color: var(--border-subtle);
+    }
+
+    /* Brend gradientlari */
+    .puls-gradient {
+      background: linear-gradient(135deg, #9333ea 0%, #db2777 55%, #f97316 100%);
+    }
+
+    .puls-gradient-soft {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.18) 0%, rgba(236, 72, 153, 0.14) 100%);
+    }
+
+    .puls-text-gradient {
+      background: linear-gradient(135deg, #c084fc 0%, #f472b6 50%, #fb923c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Story halqasi */
+    .story-ring-active {
+      background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6, #3b82f6);
+      padding: 2.5px;
+    }
+
+    .story-ring-seen {
+      background: #3f3f46;
+      padding: 2px;
+    }
+
+    /* Reels vertikal konteyner */
+    .reels-viewport {
+      height: calc(100vh - 140px);
+      min-height: 540px;
+      max-height: 780px;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+    }
+
+    .reel-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: 100%;
+    }
+
+    /* Custom Scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(113, 113, 122, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(147, 51, 234, 0.6);
+    }
+
+    /* Audio range slider */
+    input[type="range"].puls-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 4px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    input[type="range"].puls-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ec4899;
+      box-shadow: 0 0 8px rgba(236, 72, 153, 0.8);
+    }
+
+    /* Mikro-animatsiyalar */
+    @keyframes heartBurst {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.4); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+    .anim-heart { animation: heartBurst 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up { animation: slideUpFade 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 lg:pb-24">
+
+  <!-- API KONFIGURATSIYA -->
+  <script>
+    const PULS_CONFIG = {
+      API_URL: (window.location.origin.includes("render.com") || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? ""
+        : "https://plus-xxxx.onrender.com",
+      VERSION: "3.0.0-ULTRA",
+      MAX_UPLOAD_MB: 5
+    };
+  </script>
+
+  <!-- GLOBAL TOAST BILDIRISHNOMALAR KONTEYNERI -->
+  <div id="toast-stack" class="fixed top-20 right-4 z-[120] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- YUQORI HEADER VA QIDIRUV PANELI                                       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 glass-heavy border-b">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+
+      <!-- BREND LOGO -->
+      <div class="flex items-center gap-3 cursor-pointer shrink-0 group" onclick="PulsCore.navigate('feed')">
+        <div class="w-10 h-10 rounded-2xl puls-gradient flex items-center justify-center font-black text-xl text-white shadow-lg shadow-purple-600/30 group-hover:scale-105 transition">
+          P
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-xl tracking-tight">Puls</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">ULTRA</span>
+          </div>
+          <span class="text-[10px] text-zinc-400 hidden sm:block">Lenta • Reels • Guruhlar • Musiqa</span>
+        </div>
+      </div>
+
+      <!-- MARKAZIY GLOBAL QIDIRUV -->
+      <div class="hidden md:flex items-center flex-1 max-w-lg relative">
+        <span class="absolute left-3.5 text-zinc-400 text-sm">🔍</span>
+        <input
+          id="global-search"
+          type="text"
+          oninput="PulsCore.onGlobalSearch(this.value)"
+          placeholder="Postlar, Reels, guruhlar, musiqa yoki @username qidiring..."
+          class="w-full bg-zinc-900/75 dark:bg-zinc-950/90 border border-zinc-800 rounded-2xl pl-10 pr-10 py-2 text-xs focus:outline-none focus:border-purple-500 transition"
+        />
+        <button onclick="document.getElementById('global-search').value=''; PulsCore.onGlobalSearch('')" class="absolute right-3 text-zinc-500 hover:text-zinc-300 text-xs">✕</button>
+      </div>
+
+      <!-- O'NG BOSHQARUV TUGMALARI -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Mavzu (Dark/Light) -->
+        <button onclick="PulsCore.toggleTheme()" title="Kunduzgi / Tungi rejim" class="w-9 h-9 rounded-xl bg-zinc-800/70 hover:bg-zinc-700/70 flex items-center justify-center text-sm transition">
+          🌓
+        </button>
+
+        <!-- Tezkor Post yaratish -->
+        <button onclick="PulsCore.focusComposer()" class="auth-visible hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600/15 hover:bg-purple-600/25 text-purple-400 border border-purple-500/30 text-xs font-semibold transition">
+          <span>＋</span> <span>Yaratish</span>
+        </button>
+
+        <!-- Mehmon tugmalari -->
+        <div id="header-guest-box" class="flex items-center gap-2">
+          <button onclick="PulsCore.openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-zinc-800/70 transition">Kirish</button>
+          <button onclick="PulsCore.openAuthModal('register')" class="px-4 py-2 rounded-xl text-xs font-bold puls-gradient text-white shadow-md shadow-purple-600/25 hover:opacity-95 transition">Ro'yxatdan o'tish</button>
+        </div>
+
+        <!-- Login qilgan foydalanuvchi paneli -->
+        <div id="header-user-box" class="hidden items-center gap-2">
+          <button onclick="PulsCore.navigate('notifications')" class="relative w-9 h-9 rounded-xl bg-zinc-800/70 hover:bg-zinc-700/70 flex items-center justify-center text-sm transition">
+            🔔
+            <span id="hdr-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-pink-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <button onclick="PulsCore.navigate('profile')" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-zinc-800/70 hover:bg-zinc-700/70 transition">
+            <div id="hdr-avatar" class="w-7 h-7 rounded-lg puls-gradient flex items-center justify-center text-xs font-bold text-white">U</div>
+            <span id="hdr-username" class="text-xs font-semibold hidden sm:inline max-w-[100px] truncate"></span>
+          </button>
+
+          <button onclick="PulsCore.logout()" title="Chiqish" class="w-9 h-9 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 flex items-center justify-center text-xs transition">
+            ⎋
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- ASOSIY 3 USTUNLI PLATFORMA LAYOUTI                                    -->
+  <!-- ===================================================================== -->
+  <div class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- 1-USTUN: CHAP NAVIGATSIYA SIDEBAR (3 COL) -->
+    <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4">
+      <nav class="glass-card rounded-2xl p-2.5 space-y-1 text-sm font-medium">
+        <button onclick="PulsCore.navigate('feed')" id="nav-btn-feed" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl puls-gradient-soft text-purple-400 font-semibold">
+          <span class="flex items-center gap-3"><span>🏠</span> <span>Asosiy Lenta</span></span>
+        </button>
+
+        <button onclick="PulsCore.navigate('reels')" id="nav-btn-reels" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>🎬</span> <span>Reels Video</span></span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-400 font-bold">HOT</span>
+        </button>
+
+        <button onclick="PulsCore.navigate('groups')" id="nav-btn-groups" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>🌐</span> <span>Guruhlar va Kanallar</span></span>
+        </button>
+
+        <button onclick="PulsCore.navigate('music')" id="nav-btn-music" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>🎵</span> <span>Puls Musiqa</span></span>
+        </button>
+
+        <button onclick="PulsCore.navigate('people')" id="nav-btn-people" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>👥</span> <span>Odamlar (1000+)</span></span>
+        </button>
+
+        <div class="my-2 border-t border-zinc-800/70"></div>
+
+        <button onclick="PulsCore.navigate('messages')" id="nav-btn-messages" class="auth-visible hidden nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>💬</span> <span>Shaxsiy Xabarlar</span></span>
+        </button>
+
+        <button onclick="PulsCore.navigate('bookmarks')" id="nav-btn-bookmarks" class="auth-visible hidden nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>🔖</span> <span>Saqlanganlar</span></span>
+        </button>
+
+        <button onclick="PulsCore.navigate('notifications')" id="nav-btn-notifications" class="auth-visible hidden nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>🔔</span> <span>Bildirishnomalar</span></span>
+        </button>
+
+        <button onclick="PulsCore.navigate('profile')" id="nav-btn-profile" class="auth-visible hidden nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span class="flex items-center gap-3"><span>👤</span> <span>Mening Profilim</span></span>
+        </button>
+      </nav>
+
+      <!-- REAL-TIME SERVER TELEMETRIYA -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-zinc-400 uppercase tracking-wider text-[11px]">Tizim holati</span>
+          <span id="telemetry-status" class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Faol
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/70">
+            <div id="tel-users" class="text-base font-extrabold text-purple-400">1,000</div>
+            <div class="text-[10px] text-zinc-500">A'zolar</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/70">
+            <div id="tel-posts" class="text-base font-extrabold text-pink-400">0</div>
+            <div class="text-[10px] text-zinc-500">Postlar</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2-USTUN: MARKAZIY ISHCHI MAYDON (6 COL) -->
+    <main class="lg:col-span-6 space-y-5 min-w-0">
+
+      <!-- STORIES KARUSELI -->
+      <section id="stories-wrapper" class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">24 Soatlik Hikoyalar</span>
+          <button onclick="PulsCore.openAddStoryModal()" class="auth-visible hidden text-xs text-purple-400 hover:underline font-semibold">+ Hikoya qo'shish</button>
+        </div>
+        <div id="stories-container" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- JS orqali render bo'ladi -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: ASOSIY LENTA (FEED)                                       -->
+      <!-- ================================================================= -->
+      <section id="section-feed" class="space-y-4 anim-fade-up">
+
+        <!-- YANGI POST COMPOSER -->
+        <div id="composer-panel" class="hidden glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex gap-3">
+            <div id="composer-user-avatar" class="w-10 h-10 rounded-xl puls-gradient flex items-center justify-center font-bold text-white shrink-0">U</div>
+            <div class="flex-1 space-y-2">
+              <textarea
+                id="composer-text"
+                rows="3"
+                placeholder="Nimalar yangilik? Fikringizni ulashing (#texnologiya #uzbekiston)..."
+                class="w-full bg-zinc-950/75 border border-zinc-800 rounded-xl p-3 text-sm focus:outline-none focus:border-purple-500 resize-none"
+              ></textarea>
+              <div id="composer-img-preview-box" class="hidden relative">
+                <img id="composer-img-preview" src="" class="max-h-64 w-full object-cover rounded-xl border border-zinc-800" />
+                <button onclick="PulsCore.resetComposerMedia()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 text-white text-xs flex items-center justify-center">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <input
+                id="composer-img-url"
+                type="url"
+                oninput="PulsCore.handleComposerImgInput(this.value)"
+                placeholder="🖼️ Rasm havolasi (https://...)"
+                class="flex-1 bg-zinc-950/75 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500"
+              />
+              <select id="composer-mood" class="bg-zinc-950/75 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-300">
+                <option value="">Kayfiyat</option>
+                <option value="🚀 Ishga sho'ng'igan">🚀 Ishga sho'ng'igan</option>
+                <option value="🔥 Ilhomlangan">🔥 Ilhomlangan</option>
+                <option value="☕ Kofe va kod">☕ Kofe va kod</option>
+                <option value="🎵 Musiqa tinglamoqda">🎵 Musiqa</option>
+              </select>
+            </div>
+            <button onclick="PulsCore.submitPost()" class="px-5 py-2 rounded-xl puls-gradient text-xs font-bold text-white shadow-lg shadow-purple-600/25 hover:opacity-95 transition">
+              Chop etish
+            </button>
+          </div>
+        </div>
+
+        <!-- MEHMONLAR UCHUN TAKLIF KARTASI -->
+        <div id="guest-welcome-banner" class="glass-card rounded-2xl p-6 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl puls-gradient mx-auto flex items-center justify-center text-2xl shadow-lg shadow-purple-600/30">⚡</div>
+          <h1 class="text-lg font-extrabold">Puls — Yangi avlod ijtimoiy tarmog'i</h1>
+          <p class="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
+            Postlar yozing, Reels videolarni tomosha qiling, qiziqishlaringiz bo'yicha guruhlarga qo'shiling va bepul musiqa tinglang.
+          </p>
+          <div class="flex justify-center gap-3 pt-1">
+            <button onclick="PulsCore.openAuthModal('register')" class="px-5 py-2.5 rounded-xl puls-gradient text-xs font-bold text-white">Bepul hisob ochish</button>
+            <button onclick="PulsCore.openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold">Tizimga kirish</button>
+          </div>
+        </div>
+
+        <!-- AKTIV HASHTAG FILTR PANELI -->
+        <div id="active-tag-bar" class="hidden px-4 py-2.5 rounded-xl bg-purple-600/15 border border-purple-500/30 flex items-center justify-between text-xs">
+          <span>Filtrlangan mavzu: <strong id="active-tag-name" class="text-purple-400"></strong></span>
+          <button onclick="PulsCore.clearTagFilter()" class="text-zinc-300 hover:text-white font-semibold">Tozalash ✕</button>
+        </div>
+
+        <!-- LENTA SARALASH TABS -->
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <button onclick="PulsCore.setFeedSort('newest')" id="sort-newest" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 text-white">Yangi postlar</button>
+          <button onclick="PulsCore.setFeedSort('popular')" id="sort-popular" class="px-3.5 py-1.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50">Eng mashhurlar</button>
+        </div>
+
+        <!-- POSTLAR RO'YXATI -->
+        <div id="feed-posts-container" class="space-y-4">
+          <div class="glass-card rounded-2xl p-10 text-center text-xs text-zinc-500">Lenta yuklanmoqda...</div>
+        </div>
+      </section>
