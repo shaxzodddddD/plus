@@ -1,418 +1,966 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Puls — Ijtimoiy Tarmoq</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Puls — Yangi Avlod Ijtimoiy Tarmog'i</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            puls: {
+              bg: '#09090b',
+              card: '#121216',
+              border: '#24242b',
+              accent: '#9333ea',
+              pink: '#ec4899'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    body { background-color: #09090b; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
-    .glass { background: rgba(24, 24, 27, 0.85); backdrop-filter: blur(12px); border: 1px solid #27272a; }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+    :root {
+      --bg-main: #09090b;
+      --bg-card: rgba(20, 20, 26, 0.88);
+      --border-color: #27272f;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+    }
+    html.light {
+      --bg-main: #f4f4f6;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border-color: #e4e4e7;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, #9333ea 0%, #db2777 55%, #f97316 100%);
+    }
+    .story-ring {
+      background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6);
+      padding: 2.5px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 999px; }
+    @keyframes pulsePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+    .like-pop { animation: pulsePop 0.28s ease; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- API MANZILI (O'zingizning Render URL manzilingizni yozing) -->
+  <!-- API KONFIGURATSIYA (Agar index.html alohida ochilsa Render URL ni avtomatik yoki qo'lda oladi) -->
   <script>
-    const API_URL = "https://plus-xxxx.onrender.com"; 
+    const CONFIG = {
+      // Agar alohida hostingda ishlatsangiz, Render manzilingizni shu yerga yozing:
+      // Masalan: "https://plus-xxxx.onrender.com"
+      API_BASE: window.location.origin.includes("render.com") || window.location.hostname === "localhost"
+        ? ""
+        : "https://plus-xxxx.onrender.com"
+    };
   </script>
 
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 glass border-b border-zinc-800">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('feed')">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-bold text-lg shadow-lg shadow-purple-500/20">P</div>
-        <span class="font-bold text-xl tracking-tight">Puls</span>
+  <!-- TOAST BILDIRISHNOMA -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- YUQORI NAVBAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <!-- LOGO -->
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="PulsApp.go('feed')">
+        <div class="w-10 h-10 rounded-2xl brand-gradient flex items-center justify-center font-black text-xl text-white shadow-lg shadow-purple-600/30">
+          P
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-xl tracking-tight">Puls</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-400 border border-purple-500/30">2026</span>
+          </div>
+          <p class="text-[10px] text-zinc-400 hidden sm:block">O'zbekiston ijtimoiy platformasi</p>
+        </div>
       </div>
 
-      <nav class="flex items-center gap-2 sm:gap-4 text-sm font-medium">
-        <button onclick="switchTab('feed')" id="nav-feed" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-white">Lenta</button>
-        <button onclick="switchTab('people')" id="nav-people" class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">Odamlar</button>
-        <button onclick="switchTab('profile')" id="nav-profile" class="hidden px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">Profil</button>
-      </nav>
-
-      <div id="auth-buttons" class="flex items-center gap-2">
-        <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-zinc-300 hover:bg-zinc-800">Kirish</button>
-        <button onclick="openAuthModal('register')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-purple-600 hover:bg-purple-500 text-white">Ro‘yxatdan o‘tish</button>
+      <!-- GLOBAL QIDIRUV -->
+      <div class="hidden md:flex items-center flex-1 max-w-md relative">
+        <input
+          id="global-search-input"
+          oninput="PulsApp.handleGlobalSearch(this.value)"
+          type="text"
+          placeholder="Postlar, #hashtag yoki foydalanuvchilarni qidirish..."
+          class="w-full bg-zinc-900/80 dark:bg-zinc-950/90 border border-zinc-800 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-purple-500"
+        />
+        <span class="absolute left-3 text-zinc-500 text-sm">🔍</span>
       </div>
 
-      <div id="user-badge" class="hidden items-center gap-3">
-        <span id="header-username" class="text-sm text-zinc-300 hidden sm:inline"></span>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-red-950/60 hover:text-red-400 text-zinc-400 border border-zinc-700">Chiqish</button>
+      <!-- O'NG BOSHQARUV TUGMALARI -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="PulsApp.toggleTheme()" title="Mavzuni o'zgartirish" class="w-9 h-9 rounded-xl bg-zinc-800/70 hover:bg-zinc-700/70 flex items-center justify-center text-sm">
+          🌓
+        </button>
+
+        <div id="guest-nav" class="flex items-center gap-2">
+          <button onclick="PulsApp.openAuth('login')" class="px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-zinc-800/70 transition">Kirish</button>
+          <button onclick="PulsApp.openAuth('register')" class="px-4 py-2 rounded-xl text-xs font-semibold brand-gradient text-white shadow-md shadow-purple-600/20">Ro'yxatdan o'tish</button>
+        </div>
+
+        <div id="user-nav" class="hidden items-center gap-2.5">
+          <button onclick="PulsApp.go('notifications')" class="relative w-9 h-9 rounded-xl bg-zinc-800/70 hover:bg-zinc-700/70 flex items-center justify-center text-sm">
+            🔔
+            <span id="nav-notif-count" class="hidden absolute -top-1 -right-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-pink-600 text-white">0</span>
+          </button>
+          <button onclick="PulsApp.go('profile')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-800/70 hover:bg-zinc-700/70">
+            <div id="nav-avatar" class="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center text-xs font-bold text-white">U</div>
+            <span id="nav-uname" class="text-xs font-semibold hidden sm:inline"></span>
+          </button>
+          <button onclick="PulsApp.logout()" class="px-3 py-2 rounded-xl text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20">Chiqish</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- ASOSIY QISM -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+  <!-- ASOSIY LAYOUT -->
+  <div class="max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
 
-    <!-- SERVER HOLATI -->
-    <div id="server-status" class="mb-4 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 flex items-center justify-between">
-      <span id="status-text">Serverga ulanmoqda...</span>
-      <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse"></span>
+    <!-- CHAP MENYU (SIDEBAR NAVIGATION) -->
+    <aside class="lg:col-span-3 space-y-4">
+      <nav class="glass-panel rounded-2xl p-3 space-y-1 text-sm font-medium">
+        <button onclick="PulsApp.go('feed')" id="menu-feed" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-purple-600/15 text-purple-400 font-semibold">
+          <span>🏠</span> <span>Asosiy Lenta</span>
+        </button>
+        <button onclick="PulsApp.go('explore')" id="menu-explore" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span>🔥</span> <span>Mashhur va Trend</span>
+        </button>
+        <button onclick="PulsApp.go('people')" id="menu-people" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span>👥</span> <span>Odamlar (1000+)</span>
+        </button>
+        <button onclick="PulsApp.go('messages')" id="menu-messages" class="auth-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span>💬</span> <span>Shaxsiy Xabarlar</span>
+        </button>
+        <button onclick="PulsApp.go('bookmarks')" id="menu-bookmarks" class="auth-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span>🔖</span> <span>Saqlangan Postlar</span>
+        </button>
+        <button onclick="PulsApp.go('notifications')" id="menu-notifications" class="auth-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span>🔔</span> <span>Bildirishnomalar</span>
+        </button>
+        <button onclick="PulsApp.go('profile')" id="menu-profile" class="auth-only hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100">
+          <span>👤</span> <span>Mening Profilim</span>
+        </button>
+      </nav>
+
+      <!-- SERVER VA STATISTIKA KARTASI -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-zinc-400">Server holati</span>
+          <span id="server-badge" class="flex items-center gap-1.5 text-emerald-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Onlayn
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80">
+            <div id="kpi-users" class="text-base font-extrabold text-purple-400">1,000</div>
+            <div class="text-[11px] text-zinc-500">Foydalanuvchi</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80">
+            <div id="kpi-posts" class="text-base font-extrabold text-pink-400">0</div>
+            <div class="text-[11px] text-zinc-500">Jami Postlar</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MARKAZIY KONTENT -->
+    <main class="lg:col-span-6 space-y-5">
+
+      <!-- STORIES PANELI -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">24 Soatlik Hikoyalar (Stories)</span>
+          <span class="text-[11px] text-purple-400">Jonli efirlar</span>
+        </div>
+        <div id="stories-strip" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+      </div>
+
+      <!-- 1. ASOSIY LENTA -->
+      <section id="view-feed" class="space-y-4">
+        <!-- Post yaratish -->
+        <div id="post-creator" class="hidden glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex gap-3">
+            <div id="creator-avatar" class="w-10 h-10 rounded-full brand-gradient flex items-center justify-center font-bold text-white shrink-0">U</div>
+            <textarea id="new-post-text" rows="3" placeholder="Bugun nimalar bilan bandsiz? #puls #uzbekiston..." class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-3 text-sm focus:outline-none focus:border-purple-500 resize-none"></textarea>
+          </div>
+          <div id="image-preview-wrap" class="hidden relative">
+            <img id="image-preview-el" src="" class="max-h-60 rounded-xl border border-zinc-800 object-cover" />
+            <button onclick="PulsApp.clearImageInput()" class="absolute top-2 right-2 bg-black/70 text-white rounded-full w-7 h-7 text-xs">&times;</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/70">
+            <div class="flex items-center gap-2 flex-1">
+              <input id="new-post-img" oninput="PulsApp.previewImage(this.value)" type="url" placeholder="🖼️ Rasm URL manzili (ixtiyoriy)" class="flex-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" />
+            </div>
+            <button onclick="PulsApp.createPost()" class="px-5 py-2 rounded-xl brand-gradient text-xs font-bold text-white shadow-lg shadow-purple-600/20 hover:opacity-95 transition">
+              Post joylash
+            </button>
+          </div>
+        </div>
+
+        <!-- Mehmon banneri -->
+        <div id="guest-cta" class="glass-panel rounded-2xl p-6 text-center space-y-3">
+          <h2 class="text-lg font-extrabold">Puls hamjamiyatiga qo'shiling</h2>
+          <p class="text-xs text-zinc-400 max-w-md mx-auto">Ro'yxatdan o'ting, o'z sahifangizni yuriting, do'stlaringizga yozing va trenddagi mavzularni kuzating.</p>
+          <div class="flex justify-center gap-3 pt-1">
+            <button onclick="PulsApp.openAuth('register')" class="px-5 py-2.5 rounded-xl brand-gradient text-xs font-bold text-white">Bepul ro'yxatdan o'tish</button>
+            <button onclick="PulsApp.openAuth('login')" class="px-5 py-2.5 rounded-xl bg-zinc-800 text-xs font-semibold">Kirish</button>
+          </div>
+        </div>
+
+        <!-- Aktiv hashtag filtri -->
+        <div id="filter-pill" class="hidden px-4 py-2.5 rounded-xl bg-purple-600/15 border border-purple-500/30 flex items-center justify-between text-xs">
+          <span>Tanlangan teg: <strong id="filter-pill-text" class="text-purple-300"></strong></span>
+          <button onclick="PulsApp.clearTag()" class="text-zinc-300 hover:text-white font-semibold">Tozalash &times;</button>
+        </div>
+
+        <div id="posts-feed-list" class="space-y-4"></div>
+      </section>
+
+      <!-- 2. EXPLORE / TREND -->
+      <section id="view-explore" class="hidden space-y-4">
+        <div class="glass-panel rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-bold">🔥 Eng ko'p muhokama qilinayotgan hashtaglar</h2>
+          <div id="explore-tags-grid" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="explore-posts-list" class="space-y-4"></div>
+      </section>
+
+      <!-- 3. ODAMLAR KATALOGI -->
+      <section id="view-people" class="hidden space-y-4">
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="ppl-search" oninput="PulsApp.loadPeople()" type="text" placeholder="Ism yoki @username..." class="sm:col-span-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-purple-500" />
+            <select id="ppl-city" onchange="PulsApp.loadPeople()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+              <option value="">Barcha shaharlar</option>
+              <option value="Toshkent">Toshkent</option>
+              <option value="Samarqand">Samarqand</option>
+              <option value="Buxoro">Buxoro</option>
+              <option value="Andijon">Andijon</option>
+              <option value="Farg'ona">Farg'ona</option>
+              <option value="Namangan">Namangan</option>
+              <option value="Qarshi">Qarshi</option>
+              <option value="Nukus">Nukus</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between text-xs text-zinc-400">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="ppl-online" onchange="PulsApp.loadPeople()" type="checkbox" class="accent-purple-600" />
+              Faqat onlayn foydalanuvchilar
+            </label>
+            <span id="ppl-count"></span>
+          </div>
+        </div>
+        <div id="ppl-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 4. SHAXSIY XABARLAR -->
+      <section id="view-messages" class="hidden">
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <h2 class="text-sm font-bold">💬 Direct Messages</h2>
+            <select id="dm-recipient" onchange="PulsApp.loadMessages()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs max-w-[220px]">
+              <option value="">Foydalanuvchini tanlang...</option>
+            </select>
+          </div>
+          <div id="dm-thread" class="h-80 overflow-y-auto bg-zinc-950/80 rounded-xl p-3 space-y-2 text-xs">
+            <div class="text-center text-zinc-500 py-28">Yozishish uchun yuqoridan foydalanuvchini tanlang</div>
+          </div>
+          <div class="flex gap-2">
+            <input id="dm-input" onkeydown="if(event.key==='Enter') PulsApp.sendDM()" type="text" placeholder="Xabar yozing..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-purple-500" />
+            <button onclick="PulsApp.sendDM()" class="px-4 py-2 rounded-xl brand-gradient text-xs font-bold text-white">Yuborish</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SAQLANGAN POSTLAR -->
+      <section id="view-bookmarks" class="hidden space-y-4">
+        <h2 class="text-base font-bold px-1">🔖 Saqlangan postlar</h2>
+        <div id="bookmarks-list" class="space-y-4"></div>
+      </section>
+
+      <!-- 6. BILDIRISHNOMALAR -->
+      <section id="view-notifications" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-bold">🔔 Bildirishnomalar</h2>
+          <button onclick="PulsApp.readAllNotifs()" class="text-xs text-purple-400 hover:underline">Barchasini o'qilgan qilish</button>
+        </div>
+        <div id="notif-list" class="space-y-2"></div>
+      </section>
+
+      <!-- 7. PROFIL -->
+      <section id="view-profile" class="hidden space-y-4">
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="h-28 brand-gradient opacity-80"></div>
+          <div class="p-5 -mt-12 space-y-4">
+            <div class="flex items-end justify-between">
+              <div id="p-big-avatar" class="w-20 h-20 rounded-2xl border-4 border-zinc-950 bg-purple-600 flex items-center justify-center text-3xl font-black text-white shadow-xl">U</div>
+              <div class="flex gap-4 text-center text-xs">
+                <div><div id="p-stat-posts" class="font-bold text-base">0</div><div class="text-zinc-400">Post</div></div>
+                <div><div id="p-stat-followers" class="font-bold text-base">0</div><div class="text-zinc-400">Obunachi</div></div>
+                <div><div id="p-stat-following" class="font-bold text-base">0</div><div class="text-zinc-400">Obuna</div></div>
+              </div>
+            </div>
+            <div>
+              <h2 id="p-fullname" class="text-lg font-extrabold"></h2>
+              <p id="p-uname" class="text-xs text-zinc-400"></p>
+              <p id="p-bio-text" class="text-xs text-zinc-300 mt-2"></p>
+            </div>
+
+            <div class="border-t border-zinc-800 pt-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Profil sozlamalari</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input id="upd-name" type="text" placeholder="Ism" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
+                <input id="upd-username" type="text" placeholder="Username" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
+                <input id="upd-city" type="text" placeholder="Shahar" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
+                <input id="upd-website" type="text" placeholder="Sayt (https://...)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2" />
+              </div>
+              <textarea id="upd-bio" rows="2" placeholder="O'zingiz haqingizda..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs"></textarea>
+              <button onclick="PulsApp.saveProfile()" class="px-5 py-2 rounded-xl brand-gradient text-xs font-bold text-white">O'zgarishlarni saqlash</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- O'NG SIDEBAR (TAVSIYALAR VA REAL A'ZOLAR) -->
+    <aside class="hidden lg:block lg:col-span-3 space-y-4">
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Real Foydalanuvchilar</h3>
+        <div id="sidebar-real-users" class="space-y-3 text-xs"></div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Trend Hashtaglar</h3>
+        <div id="sidebar-trends" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <footer class="text-[11px] text-zinc-500 px-2 space-y-1">
+        <p>Puls Social Platform &copy; 2026</p>
+        <p>Zero-Dependency Python + SQLite3 Engine</p>
+      </footer>
+    </aside>
+
+  </div>
+
+  <!-- STORY KO'RISH MODALI -->
+  <div id="story-modal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <div class="max-w-sm w-full rounded-3xl overflow-hidden glass-panel p-6 text-center space-y-4 relative" onclick="event.stopPropagation()">
+      <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+        <div class="bg-purple-500 h-full w-full"></div>
+      </div>
+      <div id="story-modal-avatar" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-white bg-purple-600">A</div>
+      <div>
+        <h3 id="story-modal-name" class="font-bold text-base"></h3>
+        <p id="story-modal-city" class="text-xs text-zinc-400"></p>
+      </div>
+      <p id="story-modal-text" class="text-sm text-zinc-200 bg-zinc-900/80 p-4 rounded-2xl"></p>
+      <button onclick="document.getElementById('story-modal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-zinc-800 text-xs font-semibold">Yopish</button>
     </div>
-
-    <!-- 1. LENTA (POSTLAR) -->
-    <section id="tab-feed" class="space-y-6">
-      <!-- Yangi post yozish -->
-      <div id="create-post-box" class="hidden glass rounded-2xl p-4 space-y-3">
-        <textarea id="post-text" rows="3" placeholder="Nimalar yangilik? Fikringizni yozing..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm focus:outline-none focus:border-purple-500 resize-none"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <input id="post-hashtag" type="text" placeholder="#hashtag (ixtiyoriy)" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500 w-44" />
-          <button onclick="createPost()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-medium transition">Chop etish</button>
-        </div>
-      </div>
-
-      <!-- Login qilmaganlar uchun eslatma -->
-      <div id="guest-banner" class="glass rounded-2xl p-5 text-center space-y-3">
-        <p class="text-sm text-zinc-300">Post yozish, like bosish va komment qoldirish uchun hisobingizga kiring.</p>
-        <button onclick="openAuthModal('register')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-medium">Bepul hisob ochish</button>
-      </div>
-
-      <!-- Postlar ro'yxati -->
-      <div id="posts-list" class="space-y-4">
-        <div class="text-center py-10 text-zinc-500 text-sm">Postlar yuklanmoqda...</div>
-      </div>
-    </section>
-
-    <!-- 2. ODAMLAR (1000 DEMO USERS) -->
-    <section id="tab-people" class="hidden space-y-4">
-      <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
-        <input id="search-q" oninput="loadPeople()" type="text" placeholder="Ism yoki @username bo‘yicha qidirish..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-purple-500" />
-        <select id="search-city" onchange="loadPeople()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-500">
-          <option value="">Barcha shaharlar</option>
-          <option value="Toshkent">Toshkent</option>
-          <option value="Samarqand">Samarqand</option>
-          <option value="Buxoro">Buxoro</option>
-          <option value="Andijon">Andijon</option>
-          <option value="Farg'ona">Farg'ona</option>
-          <option value="Namangan">Namangan</option>
-          <option value="Qarshi">Qarshi</option>
-          <option value="Nukus">Nukus</option>
-        </select>
-        <label class="flex items-center gap-2 text-xs text-zinc-300 px-2 cursor-pointer">
-          <input id="search-online" onchange="loadPeople()" type="checkbox" class="accent-purple-600" />
-          Faqat online
-        </label>
-      </div>
-
-      <div id="people-count" class="text-xs text-zinc-400 px-1"></div>
-      <div id="people-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-    </section>
-
-    <!-- 3. PROFIL -->
-    <section id="tab-profile" class="hidden">
-      <div class="glass rounded-2xl p-6 space-y-4">
-        <h2 class="text-lg font-bold">Profilni tahrirlash</h2>
-        <div class="space-y-3">
-          <div>
-            <label class="text-xs text-zinc-400">Ism</label>
-            <input id="prof-name" type="text" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="text-xs text-zinc-400">Username</label>
-            <input id="prof-username" type="text" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="text-xs text-zinc-400">Shahar</label>
-            <input id="prof-city" type="text" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="text-xs text-zinc-400">Bio</label>
-            <textarea id="prof-bio" rows="2" class="w-full mt-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm"></textarea>
-          </div>
-          <button onclick="saveProfile()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-medium">Saqlash</button>
-        </div>
-      </div>
-    </section>
-
-  </main>
+  </div>
 
   <!-- LOGIN / REGISTER MODAL -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4 relative">
-      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl">&times;</button>
-      <h2 id="modal-title" class="text-xl font-bold">Kirish</h2>
-      <div id="auth-error" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-800 p-2.5 rounded-lg"></div>
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+      <button onclick="PulsApp.closeAuth()" class="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl">&times;</button>
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center font-bold text-white">P</div>
+        <h2 id="auth-title" class="text-lg font-extrabold">Kirish</h2>
+      </div>
+      <div id="auth-error-box" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-800 p-3 rounded-xl"></div>
 
-      <div id="register-fields" class="hidden space-y-3">
-        <input id="auth-name" type="text" placeholder="Ismingiz (masalan: Shaxzod)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="auth-username" type="text" placeholder="Username (masalan: shaxzod)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <div id="auth-reg-fields" class="hidden space-y-3">
+        <input id="f-name" type="text" placeholder="Ismingiz (masalan: Shaxzod)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="f-username" type="text" placeholder="Username (masalan: shaxzod)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
       </div>
 
-      <input id="auth-email" type="email" placeholder="Email manzilingiz" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
-      <input id="auth-password" type="password" placeholder="Parol (kamida 6 belgi)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <input id="f-email" type="email" placeholder="Email manzilingiz" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <input id="f-password" type="password" placeholder="Parol (kamida 6 ta belgi)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
 
-      <button onclick="submitAuth()" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-medium text-sm">Davom etish</button>
+      <button onclick="PulsApp.submitAuth()" class="w-full py-2.5 rounded-xl brand-gradient text-sm font-bold text-white">Davom etish</button>
 
       <p class="text-xs text-center text-zinc-400">
-        <span id="auth-switch-text">Hisobingiz yo‘qmi?</span>
-        <button onclick="toggleAuthMode()" id="auth-switch-btn" class="text-purple-400 hover:underline ml-1">Ro‘yxatdan o‘tish</button>
+        <span id="auth-switch-hint">Hisobingiz yo'qmi?</span>
+        <button onclick="PulsApp.toggleAuthMode()" id="auth-switch-link" class="text-purple-400 font-semibold hover:underline ml-1">Ro'yxatdan o'tish</button>
       </p>
     </div>
   </div>
 
+  <!-- ASOSIY JAVASCRIPT APPLICATION ENGINE -->
   <script>
-    let currentUser = null;
-    let authMode = 'login';
+    const PulsApp = {
+      user: null,
+      authMode: 'login',
+      activeTag: '',
+      allPostsCache: [],
 
-    function getToken() { return localStorage.getItem('puls_token') || ''; }
-    function setToken(t) { t ? localStorage.setItem('puls_token', t) : localStorage.removeItem('puls_token'); }
+      getToken() { return localStorage.getItem('puls_token_v2') || ''; },
+      setToken(t) { t ? localStorage.setItem('puls_token_v2', t) : localStorage.removeItem('puls_token_v2'); },
 
-    async function api(path, opts = {}) {
-      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-      const token = getToken();
-      if (token) headers['Authorization'] = 'Bearer ' + token;
-      const res = await fetch(API_URL + path, { ...opts, headers });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || 'Xatolik yuz berdi');
-      return data;
-    }
+      toast(msg, type = 'info') {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-red-950/95 border-red-700 text-red-200'
+          : 'bg-zinc-900/95 border-purple-500/40 text-zinc-100';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition-all ${colors}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+      },
 
-    // Dastlabki yuklash
-    async function init() {
-      try {
-        const info = await api('/');
-        document.getElementById('status-text').textContent = `Server faol • ${info.real_users} real foydalanuvchi • ${info.posts} post`;
-        document.getElementById('status-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-      } catch (e) {
-        document.getElementById('status-text').textContent = 'Server uyg‘onmoqda (Render free tier 30 soniya olishi mumkin) yoki API_URL noto‘g‘ri...';
-        document.getElementById('status-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-      }
+      esc(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      },
 
-      if (getToken()) {
+      async api(endpoint, opts = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+        if (this.getToken()) headers['Authorization'] = 'Bearer ' + this.getToken();
+        const response = await fetch(CONFIG.API_BASE + endpoint, { ...opts, headers });
+        const json = await response.json();
+        if (!response.ok) throw new Error(json.detail || 'So\'rovda xatolik');
+        return json;
+      },
+
+      toggleTheme() {
+        document.documentElement.classList.toggle('light');
+        localStorage.setItem('puls_theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+      },
+
+      async boot() {
+        if (localStorage.getItem('puls_theme') === 'light') {
+          document.documentElement.classList.add('light');
+        }
+        if (this.getToken()) {
+          try {
+            this.user = await this.api('/api/auth/me');
+          } catch {
+            this.setToken('');
+          }
+        }
+        this.renderAuthState();
+        this.renderStories();
+        await Promise.all([
+          this.loadStats(),
+          this.loadFeed(),
+          this.loadRealSidebar()
+        ]);
+        if (this.user) this.updateNotifBadge();
+      },
+
+      renderAuthState() {
+        const isAuth = !!this.user;
+        document.getElementById('guest-nav').classList.toggle('hidden', isAuth);
+        document.getElementById('user-nav').classList.toggle('hidden', !isAuth);
+        document.getElementById('user-nav').classList.toggle('flex', isAuth);
+        document.getElementById('post-creator').classList.toggle('hidden', !isAuth);
+        document.getElementById('guest-cta').classList.toggle('hidden', isAuth);
+
+        document.querySelectorAll('.auth-only').forEach(el => el.classList.toggle('hidden', !isAuth));
+
+        if (isAuth) {
+          const initial = this.user.name[0].toUpperCase();
+          document.getElementById('nav-avatar').textContent = initial;
+          document.getElementById('nav-uname').textContent = this.user.username;
+          document.getElementById('creator-avatar').textContent = initial;
+
+          document.getElementById('p-big-avatar').textContent = initial;
+          document.getElementById('p-big-avatar').style.background = this.user.avatar_color;
+          document.getElementById('p-fullname').textContent = this.user.name;
+          document.getElementById('p-uname').textContent = `${this.user.username} • ${this.user.city}`;
+          document.getElementById('p-bio-text').textContent = this.user.bio || 'Bio kiritilmagan';
+          document.getElementById('p-stat-posts').textContent = this.user.posts_count;
+          document.getElementById('p-stat-followers').textContent = this.user.followers;
+          document.getElementById('p-stat-following').textContent = this.user.following;
+
+          document.getElementById('upd-name').value = this.user.name;
+          document.getElementById('upd-username').value = this.user.username;
+          document.getElementById('upd-city').value = this.user.city;
+          document.getElementById('upd-website').value = this.user.website || '';
+          document.getElementById('upd-bio').value = this.user.bio || '';
+        }
+      },
+
+      go(view) {
+        const views = ['feed', 'explore', 'people', 'messages', 'bookmarks', 'notifications', 'profile'];
+        views.forEach(v => {
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+          const m = document.getElementById('menu-' + v);
+          if (m) {
+            m.className = v === view
+              ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-purple-600/15 text-purple-400 font-semibold'
+              : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100';
+          }
+        });
+        if (view === 'feed') this.loadFeed();
+        if (view === 'explore') this.loadExplore();
+        if (view === 'people') this.loadPeople();
+        if (view === 'messages') this.loadDMUsers();
+        if (view === 'bookmarks') this.loadBookmarks();
+        if (view === 'notifications') this.loadNotifications();
+      },
+
+      renderStories() {
+        const stories = [
+          { name: 'Aziza', city: 'Toshkent', color: '#ec4899', text: 'Bugun IT Parkda ajoyib startap taqdimoti bo‘ldi! 🚀' },
+          { name: 'Sardor', city: 'Samarqand', color: '#3b82f6', text: 'Registon maydonida kechki sayr ✨' },
+          { name: 'Malika', city: 'Buxoro', color: '#a855f7', text: 'Yangi dizayn loyiham ustida ishlayapman 🎨' },
+          { name: 'Jasurbek', city: 'Andijon', color: '#10b981', text: 'Ertalabki yugurish — 5 km bajarildi 💪' },
+          { name: 'Nilufar', city: 'Farg‘ona', color: '#f59e0b', text: 'Puls tarmog‘i juda tez ishlayapti! 🔥' },
+          { name: 'Otabek', city: 'Namangan', color: '#6366f1', text: 'Python va AI o‘rganishni boshladim 💻' }
+        ];
+        const strip = document.getElementById('stories-strip');
+        strip.innerHTML = stories.map((s, idx) => `
+          <button onclick='PulsApp.openStory(${JSON.stringify(s)})' class="flex flex-col items-center gap-1.5 shrink-0 group">
+            <div class="w-14 h-14 rounded-full story-ring transition group-hover:scale-105">
+              <div class="w-full h-full rounded-full flex items-center justify-center font-bold text-white text-base border-2 border-zinc-950" style="background:${s.color}">
+                ${s.name[0]}
+              </div>
+            </div>
+            <span class="text-[11px] text-zinc-400 group-hover:text-white">${s.name}</span>
+          </button>
+        `).join('');
+      },
+
+      openStory(s) {
+        document.getElementById('story-modal-avatar').textContent = s.name[0];
+        document.getElementById('story-modal-avatar').style.background = s.color;
+        document.getElementById('story-modal-name').textContent = s.name;
+        document.getElementById('story-modal-city').textContent = s.city;
+        document.getElementById('story-modal-text').textContent = s.text;
+        document.getElementById('story-modal').classList.remove('hidden');
+      },
+
+      async loadStats() {
         try {
-          currentUser = await api('/api/auth/me');
-        } catch {
-          setToken('');
+          const st = await this.api('/api/stats');
+          document.getElementById('kpi-users').textContent = (st.real_users + st.demo_users).toLocaleString();
+          document.getElementById('kpi-posts').textContent = st.posts.toLocaleString();
+          const trendsHtml = st.trending_hashtags.length
+            ? st.trending_hashtags.map(t => `<button onclick="PulsApp.setTag('${this.esc(t.tag)}')" class="px-2.5 py-1 rounded-lg bg-zinc-900/90 hover:bg-purple-600/20 border border-zinc-800 text-purple-400">${this.esc(t.tag)} (${t.count})</button>`).join('')
+            : '<span class="text-zinc-500">Hali trendlar yo‘q</span>';
+          document.getElementById('sidebar-trends').innerHTML = trendsHtml;
+          document.getElementById('explore-tags-grid').innerHTML = trendsHtml;
+        } catch (e) {
+          document.getElementById('server-badge').innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Ulanmoqda...';
         }
-      }
-      updateAuthUI();
-      loadPosts();
-    }
+      },
 
-    function updateAuthUI() {
-      const loggedIn = !!currentUser;
-      document.getElementById('auth-buttons').classList.toggle('hidden', loggedIn);
-      document.getElementById('user-badge').classList.toggle('hidden', !loggedIn);
-      document.getElementById('user-badge').classList.toggle('flex', loggedIn);
-      document.getElementById('nav-profile').classList.toggle('hidden', !loggedIn);
-      document.getElementById('create-post-box').classList.toggle('hidden', !loggedIn);
-      document.getElementById('guest-banner').classList.toggle('hidden', loggedIn);
+      setTag(tag) {
+        this.activeTag = tag;
+        document.getElementById('filter-pill').classList.remove('hidden');
+        document.getElementById('filter-pill-text').textContent = tag;
+        this.go('feed');
+      },
 
-      if (loggedIn) {
-        document.getElementById('header-username').textContent = currentUser.username;
-        document.getElementById('prof-name').value = currentUser.name;
-        document.getElementById('prof-username').value = currentUser.username;
-        document.getElementById('prof-city').value = currentUser.city || '';
-        document.getElementById('prof-bio').value = currentUser.bio || '';
-      }
-    }
+      clearTag() {
+        this.activeTag = '';
+        document.getElementById('filter-pill').classList.add('hidden');
+        this.loadFeed();
+      },
 
-    function switchTab(tab) {
-      ['feed', 'people', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('nav-' + t);
-        if (btn) {
-          btn.className = t === tab
-            ? 'px-3 py-1.5 rounded-lg bg-zinc-800 text-white'
-            : 'px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white';
-        }
-      });
-      if (tab === 'people') loadPeople();
-      if (tab === 'feed') loadPosts();
-    }
-
-    // AUTH MODAL
-    function openAuthModal(mode) {
-      authMode = mode;
-      document.getElementById('auth-error').classList.add('hidden');
-      document.getElementById('modal-title').textContent = mode === 'login' ? 'Kirish' : 'Ro‘yxatdan o‘tish';
-      document.getElementById('register-fields').classList.toggle('hidden', mode === 'login');
-      document.getElementById('auth-switch-text').textContent = mode === 'login' ? 'Hisobingiz yo‘qmi?' : 'Allaqachon hisobingiz bormi?';
-      document.getElementById('auth-switch-btn').textContent = mode === 'login' ? 'Ro‘yxatdan o‘tish' : 'Kirish';
-      document.getElementById('auth-modal').classList.remove('hidden');
-    }
-    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
-    function toggleAuthMode() { openAuthModal(authMode === 'login' ? 'register' : 'login'); }
-
-    async function submitAuth() {
-      const errBox = document.getElementById('auth-error');
-      errBox.classList.add('hidden');
-      try {
-        const email = document.getElementById('auth-email').value;
-        const password = document.getElementById('auth-password').value;
-        let data;
-        if (authMode === 'register') {
-          const name = document.getElementById('auth-name').value;
-          const username = document.getElementById('auth-username').value;
-          data = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ name, username, email, password }) });
+      previewImage(url) {
+        const wrap = document.getElementById('image-preview-wrap');
+        const img = document.getElementById('image-preview-el');
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+          img.src = url;
+          wrap.classList.remove('hidden');
         } else {
-          data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+          wrap.classList.add('hidden');
         }
-        setToken(data.token);
-        currentUser = data.user;
-        closeAuthModal();
-        updateAuthUI();
-        loadPosts();
-      } catch (e) {
-        errBox.textContent = e.message;
-        errBox.classList.remove('hidden');
-      }
-    }
+      },
 
-    function logout() {
-      setToken('');
-      currentUser = null;
-      updateAuthUI();
-      switchTab('feed');
-    }
+      clearImageInput() {
+        document.getElementById('new-post-img').value = '';
+        document.getElementById('image-preview-wrap').classList.add('hidden');
+      },
 
-    // POSTLAR
-    async function loadPosts() {
-      const list = document.getElementById('posts-list');
-      try {
-        const data = await api('/api/posts?limit=50');
-        if (!data.items.length) {
-          list.innerHTML = `<div class="text-center py-10 text-zinc-500 text-sm">Hali postlar yo‘q. Birinchi bo‘lib post yozing!</div>`;
-          return;
-        }
-        list.innerHTML = data.items.map(p => `
-          <article class="glass rounded-2xl p-5 space-y-3">
+      postTemplate(p) {
+        const isMine = this.user && this.user.id === p.user_id;
+        return `
+          <article class="glass-panel rounded-2xl p-5 space-y-3 transition hover:border-zinc-700">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white" style="background:${p.avatar_color || '#a855f7'}">
-                  ${escapeHtml(p.name[0]?.toUpperCase() || 'U')}
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shrink-0" style="background:${p.avatar_color}">
+                  ${this.esc(p.name[0].toUpperCase())}
                 </div>
                 <div>
-                  <div class="font-semibold text-sm">${escapeHtml(p.name)}</div>
-                  <div class="text-xs text-zinc-400">${escapeHtml(p.username)}</div>
+                  <div class="flex items-center gap-1">
+                    <span class="font-bold text-sm">${this.esc(p.name)}</span>
+                    ${p.is_verified ? '<span class="text-sky-400 text-xs">✔</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-zinc-400">${this.esc(p.username)} • ${new Date(p.created_at).toLocaleString()}</div>
                 </div>
               </div>
-              <span class="text-xs text-zinc-500">${new Date(p.created_at).toLocaleDateString()}</span>
+              ${isMine ? `<button onclick="PulsApp.removePost(${p.id})" class="text-xs text-zinc-500 hover:text-red-400">O'chirish</button>` : ''}
             </div>
 
-            <p class="text-sm leading-relaxed text-zinc-200 whitespace-pre-line">${escapeHtml(p.text)}</p>
-            ${p.hashtag ? `<div class="text-xs text-purple-400 font-medium">${escapeHtml(p.hashtag)}</div>` : ''}
+            <p class="text-sm leading-relaxed whitespace-pre-line">${this.esc(p.text)}</p>
+            ${p.image_url ? `<img src="${this.esc(p.image_url)}" class="rounded-xl max-h-96 w-full object-cover border border-zinc-800" onerror="this.style.display='none'" />` : ''}
+            ${p.hashtag ? `<div class="flex flex-wrap gap-1.5">${p.hashtag.split(' ').map(t => `<span onclick="PulsApp.setTag('${this.esc(t)}')" class="cursor-pointer text-xs text-purple-400 hover:underline">${this.esc(t)}</span>`).join('')}</div>` : ''}
 
-            <div class="pt-2 border-t border-zinc-800/80 flex items-center gap-4 text-xs">
-              <button onclick="toggleLike(${p.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${p.liked ? 'bg-pink-500/20 text-pink-400' : 'bg-zinc-900 text-zinc-400 hover:text-white'}">
-                <span>${p.liked ? '❤️' : '🤍'}</span>
-                <span>${p.likes}</span>
+            <div class="pt-3 border-t border-zinc-800/70 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-3">
+                <button onclick="PulsApp.likePost(${p.id}, this)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition ${p.liked ? 'bg-pink-500/20 text-pink-400 font-semibold' : 'bg-zinc-900/70 text-zinc-400 hover:text-white'}">
+                  <span>${p.liked ? '❤️' : '🤍'}</span>
+                  <span>${p.likes}</span>
+                </button>
+                <span class="px-2.5 py-1.5 rounded-xl bg-zinc-900/70 text-zinc-400">💬 ${p.comments.length}</span>
+                <span class="text-zinc-500">👁 ${p.views}</span>
+              </div>
+              <button onclick="PulsApp.bookmarkPost(${p.id})" class="px-3 py-1.5 rounded-xl ${p.bookmarked ? 'bg-amber-500/15 text-amber-400' : 'text-zinc-400 hover:text-white'}">
+                ${p.bookmarked ? '🔖 Saqlangan' : '📑 Saqlash'}
               </button>
-              <span class="text-zinc-400">💬 ${p.comments.length} komment</span>
             </div>
 
-            <!-- Kommentlar -->
-            <div class="space-y-2 pt-1">
+            <div class="space-y-2">
               ${p.comments.map(c => `
                 <div class="bg-zinc-950/70 rounded-xl px-3 py-2 text-xs">
-                  <span class="font-semibold text-purple-300">${escapeHtml(c.name)}</span>
-                  <span class="text-zinc-500 ml-1">${escapeHtml(c.username)}:</span>
-                  <span class="text-zinc-300 ml-1">${escapeHtml(c.text)}</span>
+                  <span class="font-bold text-purple-400">${this.esc(c.name)}</span>
+                  <span class="text-zinc-500 ml-1">${this.esc(c.username)}:</span>
+                  <span class="ml-1">${this.esc(c.text)}</span>
                 </div>
               `).join('')}
-
-              ${currentUser ? `
+              ${this.user ? `
                 <div class="flex gap-2 pt-1">
-                  <input id="comment-input-${p.id}" type="text" placeholder="Komment yozish..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" />
-                  <button onclick="addComment(${p.id})" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-purple-600 text-xs font-medium">Yuborish</button>
+                  <input id="reply-${p.id}" onkeydown="if(event.key==='Enter') PulsApp.commentPost(${p.id})" type="text" placeholder="Izoh yozing..." class="flex-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-purple-500" />
+                  <button onclick="PulsApp.commentPost(${p.id})" class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-purple-600 text-xs font-semibold transition">Yuborish</button>
                 </div>
               ` : ''}
             </div>
           </article>
-        `).join('');
-      } catch (e) {
-        list.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">Xatolik: ${escapeHtml(e.message)}</div>`;
-      }
-    }
+        `;
+      },
 
-    async function createPost() {
-      const textEl = document.getElementById('post-text');
-      const tagEl = document.getElementById('post-hashtag');
-      if (!textEl.value.trim()) return;
-      try {
-        await api('/api/posts', { method: 'POST', body: JSON.stringify({ text: textEl.value, hashtag: tagEl.value }) });
-        textEl.value = '';
-        tagEl.value = '';
-        loadPosts();
-      } catch (e) { alert(e.message); }
-    }
+      async loadFeed() {
+        const container = document.getElementById('posts-feed-list');
+        try {
+          const query = this.activeTag ? `?tag=${encodeURIComponent(this.activeTag)}` : '';
+          const data = await this.api('/api/posts' + query);
+          this.allPostsCache = data.items;
+          if (!data.items.length) {
+            container.innerHTML = '<div class="glass-panel rounded-2xl p-10 text-center text-xs text-zinc-500">Hali postlar yo‘q. Birinchi bo‘lib post ulashing!</div>';
+            return;
+          }
+          container.innerHTML = data.items.map(p => this.postTemplate(p)).join('');
+        } catch (e) {
+          container.innerHTML = `<div class="text-red-400 text-xs">${this.esc(e.message)}</div>`;
+        }
+      },
 
-    async function toggleLike(pid) {
-      if (!currentUser) return openAuthModal('login');
-      try {
-        await api(`/api/posts/${pid}/like`, { method: 'POST' });
-        loadPosts();
-      } catch (e) { alert(e.message); }
-    }
+      handleGlobalSearch(val) {
+        const q = val.toLowerCase().trim();
+        const container = document.getElementById('posts-feed-list');
+        if (!q) {
+          container.innerHTML = this.allPostsCache.map(p => this.postTemplate(p)).join('');
+          return;
+        }
+        const filtered = this.allPostsCache.filter(p =>
+          p.text.toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q) ||
+          p.hashtag.toLowerCase().includes(q)
+        );
+        container.innerHTML = filtered.length
+          ? filtered.map(p => this.postTemplate(p)).join('')
+          : '<div class="glass-panel rounded-2xl p-8 text-center text-xs text-zinc-500">Qidiruv bo‘yicha hech narsa topilmadi</div>';
+      },
 
-    async function addComment(pid) {
-      const inp = document.getElementById(`comment-input-${pid}`);
-      if (!inp || !inp.value.trim()) return;
-      try {
-        await api(`/api/posts/${pid}/comment`, { method: 'POST', body: JSON.stringify({ text: inp.value }) });
-        loadPosts();
-      } catch (e) { alert(e.message); }
-    }
+      async loadExplore() {
+        await this.loadStats();
+        const sorted = [...this.allPostsCache].sort((a, b) => b.likes - a.likes);
+        document.getElementById('explore-posts-list').innerHTML = sorted.map(p => this.postTemplate(p)).join('');
+      },
 
-    // ODAMLAR
-    async function loadPeople() {
-      const q = encodeURIComponent(document.getElementById('search-q').value);
-      const city = encodeURIComponent(document.getElementById('search-city').value);
-      const online = document.getElementById('search-online').checked;
-      try {
-        const data = await api(`/api/demo-users?q=${q}&city=${city}&online_only=${online}&limit=30`);
-        document.getElementById('people-count').textContent = `Topildi: ${data.total} ta foydalanuvchi`;
-        document.getElementById('people-list').innerHTML = data.items.map(u => `
-          <div class="glass rounded-2xl p-4 flex items-center gap-3">
-            <div class="relative">
-              <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-white" style="background:${u.avatar_color}">
-                ${escapeHtml(u.name[0])}
+      async createPost() {
+        const text = document.getElementById('new-post-text').value.trim();
+        const image_url = document.getElementById('new-post-img').value.trim();
+        if (!text) return this.toast('Post matnini kiriting', 'error');
+        try {
+          await this.api('/api/posts', { method: 'POST', body: JSON.stringify({ text, image_url }) });
+          document.getElementById('new-post-text').value = '';
+          this.clearImageInput();
+          this.toast('Post muvaffaqiyatli joylandi!');
+          await Promise.all([this.loadFeed(), this.loadStats()]);
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      async removePost(id) {
+        if (!confirm("Postni o'chirasizmi?")) return;
+        try {
+          await this.api(`/api/posts/${id}`, { method: 'DELETE' });
+          this.toast('Post o‘chirildi');
+          await Promise.all([this.loadFeed(), this.loadStats()]);
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      async likePost(id, btn) {
+        if (!this.user) return this.openAuth('login');
+        btn.classList.add('like-pop');
+        try {
+          await this.api(`/api/posts/${id}/like`, { method: 'POST' });
+          this.loadFeed();
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      async bookmarkPost(id) {
+        if (!this.user) return this.openAuth('login');
+        try {
+          const res = await this.api(`/api/posts/${id}/bookmark`, { method: 'POST' });
+          this.toast(res.bookmarked ? 'Post saqlandi' : 'Saqlanganlardan olindi');
+          this.loadFeed();
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      async commentPost(id) {
+        const inp = document.getElementById(`reply-${id}`);
+        if (!inp || !inp.value.trim()) return;
+        try {
+          await this.api(`/api/posts/${id}/comment`, { method: 'POST', body: JSON.stringify({ text: inp.value }) });
+          this.loadFeed();
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      async loadPeople() {
+        const q = encodeURIComponent(document.getElementById('ppl-search').value);
+        const city = encodeURIComponent(document.getElementById('ppl-city').value);
+        const online = document.getElementById('ppl-online').checked;
+        try {
+          const data = await this.api(`/api/demo-users?q=${q}&city=${city}&online_only=${online}&limit=40`);
+          document.getElementById('ppl-count').textContent = `Topildi: ${data.total} ta`;
+          document.getElementById('ppl-grid').innerHTML = data.items.map(u => `
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-white" style="background:${u.avatar_color}">${this.esc(u.name[0])}</div>
+                  ${u.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-zinc-950"></span>' : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${this.esc(u.name)}</div>
+                  <div class="text-[11px] text-zinc-400 truncate">${this.esc(u.username)} • ${this.esc(u.city)}</div>
+                  <div class="text-[11px] text-zinc-500 truncate">${this.esc(u.bio)}</div>
+                </div>
               </div>
-              ${u.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-zinc-900"></span>' : ''}
+              <div class="text-right text-[11px] shrink-0">
+                <div class="font-bold text-purple-400">${u.followers.toLocaleString()}</div>
+                <div class="text-zinc-500">obunachi</div>
+              </div>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="font-semibold text-sm truncate">${escapeHtml(u.name)}</div>
-              <div class="text-xs text-zinc-400 truncate">${escapeHtml(u.username)} • ${escapeHtml(u.city)}</div>
-              <div class="text-xs text-zinc-500 truncate mt-0.5">${escapeHtml(u.bio)}</div>
+          `).join('');
+        } catch (e) { console.error(e); }
+      },
+
+      async loadRealSidebar() {
+        try {
+          const data = await this.api('/api/users');
+          const box = document.getElementById('sidebar-real-users');
+          if (!data.items.length) {
+            box.innerHTML = '<div class="text-zinc-500">Birinchi bo‘lib ro‘yxatdan o‘ting</div>';
+            return;
+          }
+          box.innerHTML = data.items.slice(0, 8).map(u => `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-white shrink-0" style="background:${u.avatar_color}">${this.esc(u.name[0])}</div>
+                <div class="min-w-0">
+                  <div class="font-semibold truncate">${this.esc(u.name)}</div>
+                  <div class="text-[10px] text-zinc-500 truncate">${this.esc(u.username)}</div>
+                </div>
+              </div>
+              ${this.user && this.user.id !== u.id ? `
+                <button onclick="PulsApp.followUser(${u.id})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${u.is_following ? 'bg-zinc-800 text-zinc-300' : 'brand-gradient text-white'}">
+                  ${u.is_following ? 'Obuna' : '+ Obuna'}
+                </button>
+              ` : ''}
             </div>
-            <div class="text-right text-xs text-zinc-400">
-              <div class="font-semibold text-zinc-200">${u.followers.toLocaleString()}</div>
-              <div>obunachi</div>
+          `).join('');
+        } catch {}
+      },
+
+      async followUser(uid) {
+        if (!this.user) return this.openAuth('login');
+        try {
+          await this.api(`/api/users/${uid}/follow`, { method: 'POST' });
+          this.user = await this.api('/api/auth/me');
+          this.renderAuthState();
+          this.loadRealSidebar();
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      async loadBookmarks() {
+        const box = document.getElementById('bookmarks-list');
+        const data = await this.api('/api/bookmarks');
+        box.innerHTML = data.items.length
+          ? data.items.map(p => this.postTemplate(p)).join('')
+          : '<div class="glass-panel rounded-2xl p-8 text-center text-xs text-zinc-500">Saqlangan postlar yo‘q</div>';
+      },
+
+      async loadDMUsers() {
+        const sel = document.getElementById('dm-recipient');
+        const data = await this.api('/api/users');
+        const list = data.items.filter(u => u.id !== this.user.id);
+        sel.innerHTML = '<option value="">Foydalanuvchini tanlang...</option>' +
+          list.map(u => `<option value="${u.id}">${this.esc(u.name)} (${this.esc(u.username)})</option>`).join('');
+      },
+
+      async loadMessages() {
+        const uid = document.getElementById('dm-recipient').value;
+        const box = document.getElementById('dm-thread');
+        if (!uid) return;
+        const data = await this.api(`/api/messages/${uid}`);
+        if (!data.items.length) {
+          box.innerHTML = '<div class="text-center text-zinc-500 py-28">Hali xabarlar yo‘q. Salom yozing!</div>';
+          return;
+        }
+        box.innerHTML = data.items.map(m => {
+          const mine = m.sender_id === this.user.id;
+          return `
+            <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[75%] px-3.5 py-2 rounded-2xl ${mine ? 'brand-gradient text-white' : 'bg-zinc-800 text-zinc-200'}">
+                <div>${this.esc(m.text)}</div>
+                <div class="text-[9px] opacity-75 mt-0.5">${new Date(m.created_at).toLocaleTimeString()}</div>
+              </div>
             </div>
-          </div>
-        `).join('');
-      } catch (e) {
-        document.getElementById('people-list').innerHTML = `<div class="text-red-400 text-sm">${escapeHtml(e.message)}</div>`;
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      },
+
+      async sendDM() {
+        const uid = document.getElementById('dm-recipient').value;
+        const inp = document.getElementById('dm-input');
+        if (!uid || !inp.value.trim()) return;
+        await this.api(`/api/messages/${uid}`, { method: 'POST', body: JSON.stringify({ text: inp.value }) });
+        inp.value = '';
+        this.loadMessages();
+      },
+
+      async updateNotifBadge() {
+        try {
+          const data = await this.api('/api/notifications');
+          const el = document.getElementById('nav-notif-count');
+          if (data.unread > 0) {
+            el.textContent = data.unread;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        } catch {}
+      },
+
+      async loadNotifications() {
+        const data = await this.api('/api/notifications');
+        const box = document.getElementById('notif-list');
+        box.innerHTML = data.items.length
+          ? data.items.map(n => `
+              <div class="glass-panel rounded-xl p-3.5 text-xs flex justify-between items-center ${n.is_read ? 'opacity-65' : 'border-purple-500/40'}">
+                <span>${this.esc(n.message)}</span>
+                <span class="text-zinc-500">${new Date(n.created_at).toLocaleTimeString()}</span>
+              </div>
+            `).join('')
+          : '<div class="glass-panel rounded-2xl p-8 text-center text-xs text-zinc-500">Bildirishnomalar yo‘q</div>';
+      },
+
+      async readAllNotifs() {
+        await this.api('/api/notifications/read', { method: 'POST' });
+        this.updateNotifBadge();
+        this.loadNotifications();
+      },
+
+      async saveProfile() {
+        try {
+          this.user = await this.api('/api/profile', {
+            method: 'PUT',
+            body: JSON.stringify({
+              name: document.getElementById('upd-name').value,
+              username: document.getElementById('upd-username').value,
+              city: document.getElementById('upd-city').value,
+              website: document.getElementById('upd-website').value,
+              bio: document.getElementById('upd-bio').value
+            })
+          });
+          this.renderAuthState();
+          this.toast('Profil yangilandi!');
+        } catch (e) { this.toast(e.message, 'error'); }
+      },
+
+      openAuth(mode) {
+        this.authMode = mode;
+        document.getElementById('auth-error-box').classList.add('hidden');
+        document.getElementById('auth-title').textContent = mode === 'login' ? 'Hisobga kirish' : 'Yangi hisob ochish';
+        document.getElementById('auth-reg-fields').classList.toggle('hidden', mode === 'login');
+        document.getElementById('auth-switch-hint').textContent = mode === 'login' ? 'Hisobingiz yo‘qmi?' : 'Allaqachon ro‘yxatdan o‘tganmisiz?';
+        document.getElementById('auth-switch-link').textContent = mode === 'login' ? 'Ro‘yxatdan o‘tish' : 'Kirish';
+        document.getElementById('auth-modal').classList.remove('hidden');
+      },
+
+      closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); },
+      toggleAuthMode() { this.openAuth(this.authMode === 'login' ? 'register' : 'login'); },
+
+      async submitAuth() {
+        const errBox = document.getElementById('auth-error-box');
+        errBox.classList.add('hidden');
+        try {
+          const email = document.getElementById('f-email').value;
+          const password = document.getElementById('f-password').value;
+          let res;
+          if (this.authMode === 'register') {
+            const name = document.getElementById('f-name').value;
+            const username = document.getElementById('f-username').value;
+            res = await this.api('/api/auth/register', { method: 'POST', body: JSON.stringify({ name, username, email, password }) });
+          } else {
+            res = await this.api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+          }
+          this.setToken(res.token);
+          this.user = res.user;
+          this.closeAuth();
+          this.renderAuthState();
+          this.toast(`Xush kelibsiz, ${this.user.name}!`);
+          await Promise.all([this.loadFeed(), this.loadStats(), this.loadRealSidebar()]);
+        } catch (e) {
+          errBox.textContent = e.message;
+          errBox.classList.remove('hidden');
+        }
+      },
+
+      logout() {
+        this.setToken('');
+        this.user = null;
+        this.renderAuthState();
+        this.go('feed');
+        this.toast('Tizimdan chiqdingiz');
       }
-    }
+    };
 
-    // PROFIL SAQLASH
-    async function saveProfile() {
-      try {
-        currentUser = await api('/api/profile', {
-          method: 'PUT',
-          body: JSON.stringify({
-            name: document.getElementById('prof-name').value,
-            username: document.getElementById('prof-username').value,
-            city: document.getElementById('prof-city').value,
-            bio: document.getElementById('prof-bio').value
-          })
-        });
-        updateAuthUI();
-        alert('Profil yangilandi!');
-      } catch (e) { alert(e.message); }
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    init();
+    window.addEventListener('DOMContentLoaded', () => PulsApp.boot());
   </script>
 </body>
 </html>
-
