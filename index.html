@@ -1421,3 +1421,414 @@
           <div class="glass-card rounded-2xl p-10 text-center text-xs text-zinc-500">Lenta yuklanmoqda...</div>
         </div>
       </section>
+      <!-- ================================================================= -->
+      <!-- VIEW 2: REELS VIDEO LENTA (VERTIKAL SWIPE PLAYER)                 -->
+      <!-- ================================================================= -->
+      <section id="section-reels" class="hidden space-y-4 anim-fade-up">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold">🎬 Puls Reels</h2>
+            <p class="text-[11px] text-zinc-400">Qisqa vertikal videolar va kreativ kontent</p>
+          </div>
+          <button onclick="PulsCore.openCreateReelModal()" class="auth-visible hidden px-3.5 py-2 rounded-xl puls-gradient text-xs font-bold text-white">
+            + Reel qo'shish
+          </button>
+        </div>
+
+        <div id="reels-feed-viewport" class="reels-viewport no-scrollbar rounded-3xl border border-zinc-800 bg-black space-y-4">
+          <!-- JS orqali vertikal videolar yuklanadi -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: GURUHLAR VA KANALLAR                                      -->
+      <!-- ================================================================= -->
+      <section id="section-groups" class="hidden space-y-4 anim-fade-up">
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold">🌐 Guruhlar va Hamjamiyatlar</h2>
+            <p class="text-[11px] text-zinc-400">IT, Biznes, Sport va Qiziqishlar bo'yicha kanallar</p>
+          </div>
+          <button onclick="PulsCore.openCreateGroupModal()" class="auth-visible hidden px-4 py-2 rounded-xl puls-gradient text-xs font-bold text-white">
+            + Yangi guruh ochish
+          </button>
+        </div>
+
+        <!-- Guruh kategoriyalari -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-semibold">
+          <button onclick="PulsCore.filterGroups('all')" class="grp-cat-btn px-3.5 py-1.5 rounded-xl bg-purple-600 text-white" data-cat="all">Barchasi</button>
+          <button onclick="PulsCore.filterGroups('IT va Dasturlash')" class="grp-cat-btn px-3.5 py-1.5 rounded-xl glass-card text-zinc-400" data-cat="IT va Dasturlash">💻 IT va Dasturlash</button>
+          <button onclick="PulsCore.filterGroups('Biznes va Startap')" class="grp-cat-btn px-3.5 py-1.5 rounded-xl glass-card text-zinc-400" data-cat="Biznes va Startap">💼 Biznes</button>
+          <button onclick="PulsCore.filterGroups('Dizayn va Kreativ')" class="grp-cat-btn px-3.5 py-1.5 rounded-xl glass-card text-zinc-400" data-cat="Dizayn va Kreativ">🎨 Dizayn</button>
+          <button onclick="PulsCore.filterGroups('Sport va Hayot')" class="grp-cat-btn px-3.5 py-1.5 rounded-xl glass-card text-zinc-400" data-cat="Sport va Hayot">⚽ Sport</button>
+        </div>
+
+        <!-- Guruhlar ro'yxati -->
+        <div id="groups-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+
+        <!-- Tanlangan guruh ichki muhokamasi -->
+        <div id="group-detail-panel" class="hidden glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <div>
+              <h3 id="grp-detail-title" class="text-base font-extrabold"></h3>
+              <p id="grp-detail-desc" class="text-xs text-zinc-400"></p>
+            </div>
+            <button onclick="document.getElementById('group-detail-panel').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-zinc-800 text-xs">Yopish</button>
+          </div>
+          <div id="grp-chat-messages" class="h-64 overflow-y-auto bg-zinc-950/75 rounded-xl p-3 space-y-2.5 text-xs"></div>
+          <div class="flex gap-2">
+            <input id="grp-msg-input" onkeydown="if(event.key==='Enter') PulsCore.sendGroupMessage()" type="text" placeholder="Guruhga xabar yozing..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-purple-500" />
+            <button onclick="PulsCore.sendGroupMessage()" class="px-4 py-2 rounded-xl puls-gradient text-xs font-bold text-white">Yuborish</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 4: PULS MUSIQA PLEYERI (WEB AUDIO SYNTH + TRACKLIST)         -->
+      <!-- ================================================================= -->
+      <section id="section-music" class="hidden space-y-4 anim-fade-up">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold">🎵 Puls Musiqa</h2>
+              <p class="text-[11px] text-zinc-400">O'zbek va jahon xitlari, Lo-Fi va Fokus treklari</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">HQ Audio</span>
+          </div>
+
+          <!-- Asosiy katta pleyer kartasi -->
+          <div class="rounded-2xl puls-gradient-soft border border-purple-500/25 p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div id="music-cover-art" class="w-20 h-20 rounded-2xl puls-gradient flex items-center justify-center text-3xl shadow-lg shrink-0">
+              🎧
+            </div>
+            <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+              <div id="music-current-title" class="font-extrabold text-base truncate">Toshkent Kechalari (Lo-Fi Mix)</div>
+              <div id="music-current-artist" class="text-xs text-zinc-400 truncate">Puls Studio • Ambient & Chill</div>
+
+              <!-- Progress va boshqaruv -->
+              <div class="mt-3 space-y-2">
+                <input id="music-seek-bar" type="range" min="0" max="100" value="0" oninput="PulsMusic.seek(this.value)" class="w-full puls-slider" />
+                <div class="flex items-center justify-between text-[10px] text-zinc-400">
+                  <span id="music-time-cur">0:00</span>
+                  <span id="music-time-dur">2:45</span>
+                </div>
+              </div>
+
+              <div class="mt-2 flex items-center justify-center sm:justify-start gap-3">
+                <button onclick="PulsMusic.prev()" class="w-9 h-9 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 flex items-center justify-center text-xs">⏮</button>
+                <button onclick="PulsMusic.togglePlay()" id="music-main-play-btn" class="w-11 h-11 rounded-2xl puls-gradient text-white flex items-center justify-center text-base shadow-lg shadow-purple-600/30">▶</button>
+                <button onclick="PulsMusic.next()" class="w-9 h-9 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 flex items-center justify-center text-xs">⏭</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Treklar ro'yxati -->
+          <div id="music-playlist-container" class="space-y-2">
+            <!-- JS orqali yuklanadi -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 5: ODAMLAR KATALOGI (1000+ PROFIL VA QIDIRUV)                -->
+      <!-- ================================================================= -->
+      <section id="section-people" class="hidden space-y-4 anim-fade-up">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="people-search-inp" oninput="PulsCore.loadPeopleDirectory()" type="text" placeholder="Ism yoki @username qidirish..." class="sm:col-span-2 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-purple-500" />
+            <select id="people-city-sel" onchange="PulsCore.loadPeopleDirectory()" class="bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+              <option value="">Barcha hududlar</option>
+              <option value="Toshkent">Toshkent</option>
+              <option value="Samarqand">Samarqand</option>
+              <option value="Buxoro">Buxoro</option>
+              <option value="Andijon">Andijon</option>
+              <option value="Farg'ona">Farg'ona</option>
+              <option value="Namangan">Namangan</option>
+              <option value="Qarshi">Qarshi</option>
+              <option value="Nukus">Nukus</option>
+              <option value="Urganch">Urganch</option>
+              <option value="Jizzax">Jizzax</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between text-xs text-zinc-400">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="people-online-chk" onchange="PulsCore.loadPeopleDirectory()" type="checkbox" class="accent-purple-600" />
+              Faqat hozir online
+            </label>
+            <span id="people-count-badge" class="font-semibold text-purple-400"></span>
+          </div>
+        </div>
+
+        <div id="people-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 6: SHAXSIY XABARLAR (DIRECT MESSAGES)                        -->
+      <!-- ================================================================= -->
+      <section id="section-messages" class="hidden anim-fade-up">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <div>
+              <h2 class="text-sm font-extrabold">💬 Shaxsiy Xabarlar</h2>
+              <p class="text-[11px] text-zinc-400">Real foydalanuvchilar bilan tezkor yozishma</p>
+            </div>
+            <select id="dm-user-select" onchange="PulsCore.loadDirectThread()" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs min-w-[200px]">
+              <option value="">Suhbatdoshni tanlang...</option>
+            </select>
+          </div>
+
+          <div id="dm-messages-area" class="h-80 overflow-y-auto bg-zinc-950/80 border border-zinc-800/60 rounded-2xl p-3.5 space-y-2.5 text-xs">
+            <div class="text-center text-zinc-500 py-28">Suhbatni boshlash uchun yuqoridan foydalanuvchini tanlang</div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="dm-message-input" onkeydown="if(event.key==='Enter') PulsCore.sendDirectMessage()" type="text" placeholder="Xabar matnini yozing..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-purple-500" />
+            <button onclick="PulsCore.sendDirectMessage()" class="px-5 py-2.5 rounded-xl puls-gradient text-xs font-bold text-white">Yuborish</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 7: SAQLANGAN POSTLAR (BOOKMARKS)                             -->
+      <!-- ================================================================= -->
+      <section id="section-bookmarks" class="hidden space-y-4 anim-fade-up">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold">🔖 Saqlangan postlar</h2>
+          <span class="text-xs text-zinc-400">Shaxsiy to'plamingiz</span>
+        </div>
+        <div id="bookmarks-feed-container" class="space-y-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 8: BILDIRISHNOMALAR (NOTIFICATIONS)                          -->
+      <!-- ================================================================= -->
+      <section id="section-notifications" class="hidden space-y-3 anim-fade-up">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold">🔔 Bildirishnomalar</h2>
+          <button onclick="PulsCore.markAllNotificationsRead()" class="text-xs text-purple-400 hover:underline font-semibold">Barchasini o'qilgan deb belgilash</button>
+        </div>
+        <div id="notifications-feed-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 9: FOYDALANUVCHI PROFILI VA SOZLAMALAR                       -->
+      <!-- ================================================================= -->
+      <section id="section-profile" class="hidden space-y-4 anim-fade-up">
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="h-32 puls-gradient relative">
+            <div class="absolute inset-0 bg-black/20"></div>
+          </div>
+
+          <div class="p-5 -mt-12 relative space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div id="profile-avatar-lg" class="w-22 h-22 w-20 h-20 rounded-2xl border-4 border-zinc-950 puls-gradient flex items-center justify-center text-3xl font-black text-white shadow-xl">
+                U
+              </div>
+              <div class="flex gap-5 text-center text-xs bg-zinc-950/70 px-4 py-2.5 rounded-2xl border border-zinc-800/80">
+                <div><div id="profile-cnt-posts" class="font-extrabold text-base">0</div><div class="text-zinc-400">Post</div></div>
+                <div><div id="profile-cnt-followers" class="font-extrabold text-base">0</div><div class="text-zinc-400">Obunachi</div></div>
+                <div><div id="profile-cnt-following" class="font-extrabold text-base">0</div><div class="text-zinc-400">Obuna</div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="profile-name-display" class="text-xl font-extrabold"></h2>
+                <span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400 text-[10px] font-bold">PRO A'ZO</span>
+              </div>
+              <p id="profile-meta-display" class="text-xs text-zinc-400 mt-0.5"></p>
+              <p id="profile-bio-display" class="text-xs text-zinc-300 mt-2 leading-relaxed"></p>
+            </div>
+
+            <div class="border-t border-zinc-800/80 pt-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Profil ma'lumotlarini tahrirlash</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="text-[11px] text-zinc-400">To'liq ism</label>
+                  <input id="prof-inp-name" type="text" class="w-full mt-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400">Username</label>
+                  <input id="prof-inp-username" type="text" class="w-full mt-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400">Shahar</label>
+                  <input id="prof-inp-city" type="text" class="w-full mt-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-zinc-400">Veb-sayt yoki Telegram</label>
+                  <input id="prof-inp-website" type="text" placeholder="https://..." class="w-full mt-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div>
+                <label class="text-[11px] text-zinc-400">Bio (O'zingiz haqingizda)</label>
+                <textarea id="prof-inp-bio" rows="2" class="w-full mt-1 bg-zinc-950/80 border border-zinc-800 rounded-xl px-3 py-2 text-xs"></textarea>
+              </div>
+              <button onclick="PulsCore.saveProfileChanges()" class="px-5 py-2.5 rounded-xl puls-gradient text-xs font-bold text-white shadow-md">
+                Saqlash
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 3-USTUN: O'NG SIDEBAR (TAVSIYALAR, TRENDLAR, MINI PLEYER) (3 COL)    -->
+    <!-- ===================================================================== -->
+    <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4">
+
+      <!-- REAL A'ZOLAR RO'YXATI -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Faol A'zolar</h3>
+          <button onclick="PulsCore.navigate('people')" class="text-[11px] text-purple-400 hover:underline">Barchasi</button>
+        </div>
+        <div id="right-real-users-list" class="space-y-3 text-xs">
+          <div class="text-zinc-500">Yuklanmoqda...</div>
+        </div>
+      </div>
+
+      <!-- TREND HASHTAGLAR -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Trenddagi Hashtaglar</h3>
+        <div id="right-trending-tags" class="flex flex-wrap gap-1.5 text-xs">
+          <span class="text-zinc-500">Yuklanmoqda...</span>
+        </div>
+      </div>
+
+      <!-- MINI MUSIQA VIDJETI -->
+      <div class="glass-card rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Puls Radio</span>
+          <div class="flex items-end gap-0.5 h-3">
+            <span class="w-1 bg-purple-500 animate-eq-1"></span>
+            <span class="w-1 bg-pink-500 animate-eq-2"></span>
+            <span class="w-1 bg-orange-500 animate-eq-3"></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="mini-track-title" class="text-xs font-bold truncate">Toshkent Kechalari</div>
+            <div id="mini-track-artist" class="text-[10px] text-zinc-400 truncate">Puls Studio</div>
+          </div>
+          <button onclick="PulsMusic.togglePlay()" id="mini-play-btn" class="w-8 h-8 rounded-xl puls-gradient text-white flex items-center justify-center text-xs shrink-0">▶</button>
+        </div>
+      </div>
+
+      <footer class="px-2 text-[11px] text-zinc-500 space-y-1">
+        <p class="font-semibold text-zinc-400">Puls Social Platform v3.0</p>
+        <p>Lenta • Reels • Guruhlar • Musiqa • Chat</p>
+      </footer>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOBIL PASTKI NAVIGATSIYA PANELI (MOBILE BOTTOM BAR)                   -->
+  <!-- ===================================================================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-heavy border-t px-2 py-1.5 flex items-center justify-around text-[11px]">
+    <button onclick="PulsCore.navigate('feed')" class="flex flex-col items-center py-1 px-2 text-purple-400">
+      <span class="text-base">🏠</span><span>Lenta</span>
+    </button>
+    <button onclick="PulsCore.navigate('reels')" class="flex flex-col items-center py-1 px-2 text-zinc-400">
+      <span class="text-base">🎬</span><span>Reels</span>
+    </button>
+    <button onclick="PulsCore.navigate('groups')" class="flex flex-col items-center py-1 px-2 text-zinc-400">
+      <span class="text-base">🌐</span><span>Guruh</span>
+    </button>
+    <button onclick="PulsCore.navigate('music')" class="flex flex-col items-center py-1 px-2 text-zinc-400">
+      <span class="text-base">🎵</span><span>Musiqa</span>
+    </button>
+    <button onclick="PulsCore.navigate('people')" class="flex flex-col items-center py-1 px-2 text-zinc-400">
+      <span class="text-base">👥</span><span>Odamlar</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALLAR (AUTH, STORY VIEWER, ADD STORY, ADD REEL, ADD GROUP)         -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. AUTH MODAL -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 relative anim-fade-up">
+      <button onclick="PulsCore.closeModal('modal-auth')" class="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl">✕</button>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl puls-gradient flex items-center justify-center font-black text-white">P</div>
+        <h2 id="auth-modal-heading" class="text-lg font-extrabold">Tizimga kirish</h2>
+      </div>
+      <div id="auth-error-alert" class="hidden text-xs text-red-400 bg-red-950/60 border border-red-800 p-3 rounded-xl"></div>
+
+      <div id="auth-register-fields" class="hidden space-y-3">
+        <input id="inp-reg-name" type="text" placeholder="To'liq ismingiz (masalan: Shaxzod)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="inp-reg-username" type="text" placeholder="Username (masalan: shaxzod)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      </div>
+
+      <input id="inp-auth-email" type="email" placeholder="Email manzilingiz" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <input id="inp-auth-pass" type="password" placeholder="Parol (kamida 6 ta belgi)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+
+      <button onclick="PulsCore.submitAuthForm()" class="w-full py-2.5 rounded-xl puls-gradient text-sm font-bold text-white shadow-lg shadow-purple-600/25">Davom etish</button>
+
+      <p class="text-xs text-center text-zinc-400">
+        <span id="auth-switch-prompt">Hisobingiz yo'qmi?</span>
+        <button onclick="PulsCore.switchAuthMode()" id="auth-switch-action" class="text-purple-400 font-semibold hover:underline ml-1">Ro'yxatdan o'tish</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. STORY VIEWER MODAL -->
+  <div id="modal-story-view" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="PulsCore.closeModal('modal-story-view')">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4 relative" onclick="event.stopPropagation()">
+      <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+        <div class="h-full puls-gradient w-full"></div>
+      </div>
+      <div id="sv-avatar" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl font-bold text-white puls-gradient">U</div>
+      <div>
+        <h3 id="sv-name" class="font-bold text-base"></h3>
+        <p id="sv-city" class="text-xs text-zinc-400"></p>
+      </div>
+      <p id="sv-text" class="text-sm bg-zinc-900/90 p-4 rounded-2xl leading-relaxed"></p>
+      <button onclick="PulsCore.closeModal('modal-story-view')" class="px-5 py-2 rounded-xl bg-zinc-800 text-xs font-semibold">Yopish</button>
+    </div>
+  </div>
+
+  <!-- 3. YANGI STORY QO'SHISH MODALI -->
+  <div id="modal-add-story" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+      <button onclick="PulsCore.closeModal('modal-add-story')" class="absolute top-4 right-4 text-zinc-400">✕</button>
+      <h3 class="text-base font-extrabold">+ 24 Soatlik Hikoya joylash</h3>
+      <textarea id="new-story-text" rows="3" placeholder="Hikoya matnini yozing..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm"></textarea>
+      <button onclick="PulsCore.publishStory()" class="w-full py-2.5 rounded-xl puls-gradient text-xs font-bold text-white">Hikoyani joylash</button>
+    </div>
+  </div>
+
+  <!-- 4. YANGI REEL QO'SHISH MODALI -->
+  <div id="modal-add-reel" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+      <button onclick="PulsCore.closeModal('modal-add-reel')" class="absolute top-4 right-4 text-zinc-400">✕</button>
+      <h3 class="text-base font-extrabold">🎬 Yangi Reel qo'shish</h3>
+      <input id="new-reel-title" type="text" placeholder="Video sarlavhasi..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <input id="new-reel-url" type="url" placeholder="MP4 video havolasi (https://...)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <button onclick="PulsCore.publishReel()" class="w-full py-2.5 rounded-xl puls-gradient text-xs font-bold text-white">Reels ga joylash</button>
+    </div>
+  </div>
+
+  <!-- 5. YANGI GURUH OCHISH MODALI -->
+  <div id="modal-add-group" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+      <button onclick="PulsCore.closeModal('modal-add-group')" class="absolute top-4 right-4 text-zinc-400">✕</button>
+      <h3 class="text-base font-extrabold">🌐 Yangi Guruh yaratish</h3>
+      <input id="new-grp-title" type="text" placeholder="Guruh nomi (masalan: Python O'zbekiston)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm" />
+      <select id="new-grp-cat" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm">
+        <option value="IT va Dasturlash">💻 IT va Dasturlash</option>
+        <option value="Biznes va Startap">💼 Biznes va Startap</option>
+        <option value="Dizayn va Kreativ">🎨 Dizayn va Kreativ</option>
+        <option value="Sport va Hayot">⚽ Sport va Hayot</option>
+      </select>
+      <textarea id="new-grp-desc" rows="2" placeholder="Guruh haqida qisqacha..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm"></textarea>
+      <button onclick="PulsCore.createGroup()" class="w-full py-2.5 rounded-xl puls-gradient text-xs font-bold text-white">Guruhni yaratish</button>
+    </div>
+  </div>
